@@ -241,6 +241,7 @@ API endpoints:
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/v1/health` | Runtime, catalogue and retriever status. |
+| `GET /health` | Root alias for `/api/v1/health`, for simple probes. |
 | `GET /api/v1/health/live` | Process liveness. |
 | `GET /api/v1/health/ready` | Readiness; `503` until the engine is built. |
 | `GET /api/v1/meta` | Portal metadata, categories, brands, sort options and labels. |

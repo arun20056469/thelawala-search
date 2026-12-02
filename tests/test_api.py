@@ -26,6 +26,7 @@ def test_health_and_metadata_endpoints(client):
     assert health.status_code == 200
     payload = health.json()
     assert payload["status"] == "ok"
+    assert client.get("/health").status_code == 200
     assert payload["engine_loaded"] is True
     assert payload["synthetic"] is True
     assert payload["catalog"]["products"] == 1100

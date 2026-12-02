@@ -200,6 +200,7 @@ def create_app(
     def request_id(request: Request) -> str:
         return getattr(request.state, "request_id", "")
 
+    @app.get("/health", tags=["operations"], include_in_schema=False)
     @app.get("/api/v1/health", tags=["operations"])
     def health(request: Request) -> dict[str, Any]:
         payload = request.app.state.runtime.health()
