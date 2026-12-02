@@ -1,0 +1,155 @@
+# Curated multilingual grocery concept groups.
+# These supplement the aliases already present in catalog.csv.
+# Keep entries lowercase and normalized.
+concepts:
+  milk:
+    - milk
+    - paalu
+    - pal
+    - doodh
+    - dudh
+    - दूध
+    - दुध
+    - పాలు
+  curd:
+    - curd
+    - perugu
+    - dahi
+    - yogurt
+    - yoghurt
+    - दही
+    - పెరుగు
+  paneer:
+    - paneer
+    - panner
+    - panir
+    - पनीर
+  ghee:
+    - ghee
+    - neyyi
+    - ghrita
+    - घी
+    - नेय्यि
+  butter:
+    - butter
+    - venna
+    - makhan
+    - मक्खन
+    - వెన్న
+  rice:
+    - rice
+    - biyyam
+    - chawal
+    - chaawal
+    - चावल
+    - బియ్యం
+  atta:
+    - atta
+    - wheat flour
+    - godhuma pindi
+    - gehun atta
+    - आटा
+  besan:
+    - besan
+    - gram flour
+    - senagapindi
+  maida:
+    - maida
+    - refined flour
+  ragi:
+    - ragi
+    - ragi flour
+    - ragi pindi
+  oil:
+    - oil
+    - noone
+    - cooking oil
+    - तेल
+    - నూనె
+  groundnut_oil:
+    - groundnut oil
+    - verusenaga noone
+    - peanut oil
+  sunflower_oil:
+    - sunflower oil
+  coconut_oil:
+    - coconut oil
+    - kobbari noone
+  mustard_oil:
+    - mustard oil
+    - sarson oil
+  turmeric:
+    - turmeric
+    - haldi
+    - pasupu
+  chilli:
+    - chilli
+    - chili
+    - mirchi
+    - karam
+  coriander:
+    - coriander
+    - dhania
+    - dhaniyalu
+  cumin:
+    - cumin
+    - jeera
+    - jeelakarra
+  tea:
+    - tea
+    - chai
+  coffee:
+    - coffee
+  shampoo:
+    - shampoo
+    - shampo
+  toothpaste:
+    - toothpaste
+    - tooth paste
+  detergent:
+    - detergent
+    - washing powder
+    - surf
+  biscuits:
+    - biscuits
+    - biscuit
+    - cookies
+    - biscits
+  chips:
+    - chips
+    - crisps
+  noodles:
+    - noodles
+    - noodels
+  tomato:
+    - tomato
+    - tomatoes
+    - tomatos
+  potato:
+    - potato
+    - aloo
+    - bangaladumpa
+  onion:
+    - onion
+    - pyaz
+    - ullipaya
+  banana:
+    - banana
+    - kela
+    - arati pandu
+  dal:
+    - dal
+    - daal
+    - pappu
+    - दाल
+    - పప్పు
+  toor_dal:
+    - toor dal
+    - kandi pappu
+    - अरहर दाल
+    - కంది పప్పు
+  chana_dal:
+    - chana dal
+    - senaga pappu
+    - चना दाल
+    - సెనగ పప్పు

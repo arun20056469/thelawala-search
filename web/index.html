@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f5132">
+  <meta name="description" content="Thelawala is a synthetic grocery search portal demonstrating hybrid retrieval, typeahead, filters and honest inventory handling.">
+  <title>Thelawala Groceries — synthetic search portal</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="synthetic-strip" role="note">
+    <span class="synthetic-strip__tag">SYNTHETIC DATA</span>
+    <span>Reference storefront using generated catalogue, inventory and search logs. Not a real Thelawala store.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-topline">
+      <div class="header-topline__inner">
+        <span><span class="dot dot--lime"></span> 12–20 min delivery promise · demo</span>
+        <span class="header-topline__right">Honest stock states · missing inventory stays unknown</span>
+      </div>
+    </div>
+
+    <div class="header-main">
+      <a class="brand" href="/" aria-label="Thelawala home" data-home-link>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img" aria-hidden="true">
+            <path d="M9 17h30l-3.2 21.2A4 4 0 0 1 31.8 42H16.2a4 4 0 0 1-4-3.8L9 17Z" fill="#f7f4e9"/>
+            <path d="M17 18c0-5 3.1-9 7-9s7 4 7 9" fill="none" stroke="#f7f4e9" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M19 28c3.8-5.8 8.7-6.1 12.4-5.1-.5 5.7-4.1 9.2-9.2 8.8-1.8-.1-3.1-1.6-3.2-3.7Z" fill="#b8e986"/>
+            <path d="M18.6 34.2c2.1-4.6 5.2-7.1 9.1-8.6" fill="none" stroke="#0f5132" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>thelawala</strong>
+          <small>groceries</small>
+        </span>
+      </a>
+
+      <button class="location-pill" type="button" title="Demo delivery location" data-toast="Location selection is not connected in this synthetic demo.">
+        <span class="location-pill__icon" aria-hidden="true">📍</span>
+        <span>
+          <small>Deliver to</small>
+          <strong>Hyderabad 500081</strong>
+        </span>
+        <span class="location-pill__chevron" aria-hidden="true">⌄</span>
+      </button>
+
+      <div class="search-shell" id="searchShell">
+        <form class="search-form" id="searchForm" role="search" autocomplete="off">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <input
+            id="searchInput"
+            name="q"
+            type="search"
+            inputmode="search"
+            enterkeyhint="search"
+            placeholder="Search milk, atta, oil under 200, paalu…"
+            aria-label="Search groceries"
+            aria-expanded="false"
+            aria-controls="suggestPanel"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button class="search-clear" id="clearSearch" type="button" aria-label="Clear search" hidden>×</button>
+          <button class="search-submit" type="submit">Search</button>
+        </form>
+        <div class="suggest-panel" id="suggestPanel" role="listbox" aria-label="Search suggestions" hidden></div>
+      </div>
+
+      <button class="header-action" type="button" id="accountButton" data-toast="Accounts are not connected in this synthetic demo.">
+        <span class="header-action__icon" aria-hidden="true">👤</span>
+        <span class="header-action__label"><small>Hello, sign in</small><strong>Account</strong></span>
+      </button>
+
+      <button class="cart-trigger" type="button" id="cartTrigger" aria-label="Open basket">
+        <span class="cart-trigger__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="23" height="23"><path d="M4 5h2.1l1.7 9.1a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></svg>
+        </span>
+        <span class="cart-trigger__copy"><small>Your basket</small><strong id="cartLabel">0 items</strong></span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+
+    <nav class="category-nav" id="categoryNav" aria-label="Grocery categories">
+      <button class="nav-chip is-active" type="button" data-category-select="">
+        <span class="nav-chip__icon" aria-hidden="true">🛒</span>
+        <span>All</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="site-main" id="main">
+    <section id="discoveryView">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero__copy">
+          <span class="eyebrow eyebrow--light"><span class="dot dot--lime"></span> Hybrid grocery search · synthetic catalogue</span>
+          <h1 id="heroTitle">Fresh groceries, found in a <em>keystroke</em>.</h1>
+          <p>
+            Start typing in the search bar for an instant product dropdown. Try a brand,
+            a transliteration, a typo, a pack size, or a hard price limit.
+          </p>
+          <div class="hero__actions">
+            <button class="primary-button" type="button" id="heroSearchFocus">Start searching <span aria-hidden="true">→</span></button>
+            <button class="ghost-button" type="button" data-browse-all>Browse all groceries</button>
+          </div>
+          <div class="hero__examples" id="heroExamples" aria-label="Example searches"></div>
+        </div>
+        <div class="hero__art" aria-hidden="true">
+          <div class="hero-art-card hero-art-card--a">
+            <span>🥛</span>
+            <strong>Dairy &amp; eggs</strong>
+            <small>starts with paalu</small>
+          </div>
+          <div class="hero-art-card hero-art-card--b">
+            <span>🌾</span>
+            <strong>Atta &amp; flour</strong>
+            <small>atta 5kg</small>
+          </div>
+          <div class="hero-art-card hero-art-card--c">
+            <span>🫗</span>
+            <strong>Oils &amp; ghee</strong>
+            <small>oil under 200</small>
+          </div>
+          <div class="hero-art-basket">
+            <span class="hero-art-basket__handle"></span>
+            <span class="hero-art-basket__body">
+              <span>🍎</span><span>🥦</span><span>🧃</span><span>🍚</span>
+            </span>
+          </div>
+          <span class="hero-orbit hero-orbit--one"></span>
+          <span class="hero-orbit hero-orbit--two"></span>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="categoryTitle">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Shop by aisle</span>
+            <h2 id="categoryTitle">Your grocery run, organised</h2>
+          </div>
+          <span class="section-note" id="catalogueNote">Loading catalogue…</span>
+        </div>
+        <div class="category-grid" id="categoryTiles">
+          <div class="category-tile skeleton-tile"></div>
+          <div class="category-tile skeleton-tile"></div>
+          <div class="category-tile skeleton-tile"></div>
+          <div class="category-tile skeleton-tile"></div>
+          <div class="category-tile skeleton-tile"></div>
+          <div class="category-tile skeleton-tile"></div>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="popularTitle">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Shelf picks</span>
+            <h2 id="popularTitle">Popular right now</h2>
+          </div>
+          <button class="text-button" type="button" id="browseAllButton">Shop all groceries <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="product-grid product-grid--featured" id="featuredGrid" aria-live="polite">
+          <div class="product-card skeleton-card"></div>
+          <div class="product-card skeleton-card"></div>
+          <div class="product-card skeleton-card"></div>
+          <div class="product-card skeleton-card"></div>
+        </div>
+      </section>
+
+      <section class="trust-row" aria-label="Search capabilities">
+        <div class="trust-card">
+          <span class="trust-card__icon">⚡</span>
+          <div><strong>Instant typeahead</strong><small>Debounced product dropdown while you type.</small></div>
+        </div>
+        <div class="trust-card">
+          <span class="trust-card__icon">🧠</span>
+          <div><strong>Hybrid retrieval</strong><small>BM25, multilingual E5, character TF-IDF and RapidFuzz fused with RRF.</small></div>
+        </div>
+        <div class="trust-card">
+          <span class="trust-card__icon">🧾</span>
+          <div><strong>Honest inventory</strong><small>Out-of-stock and unknown availability stay visible and clearly labelled.</small></div>
+        </div>
+        <div class="trust-card">
+          <span class="trust-card__icon">🔒</span>
+          <div><strong>Hard constraints</strong><small>Price limits and discontinued products are filtered before ranking.</small></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="resultsView" class="results-view" hidden aria-live="polite">
+      <div class="results-heading">
+        <div class="results-heading__copy">
+          <span class="eyebrow" id="resultsEyebrow">Search results</span>
+          <h1 id="resultsTitle">Results</h1>
+          <p class="results-meta" id="resultsMeta"></p>
+          <div class="interpreted-chips" id="interpretedChips"></div>
+        </div>
+        <div class="results-heading__controls">
+          <button class="filter-toggle" type="button" id="filterToggle" aria-expanded="false">Filters <span aria-hidden="true">☰</span></button>
+          <label class="sort-control">
+            <span>Sort by</span>
+            <select id="sortSelect">
+              <option value="relevance">Best match</option>
+              <option value="popular">Popular</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="name_asc">Name: A to Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="results-layout">
+        <aside class="filters-panel" id="filtersPanel" aria-label="Search filters">
+          <div class="filters-panel__head">
+            <h2>Filters</h2>
+            <button class="text-button text-button--small" type="button" id="resetFilters">Reset</button>
+          </div>
+          <div class="filters-content" id="filtersContent"></div>
+        </aside>
+
+        <div class="results-body">
+          <div class="active-filters" id="activeFilters"></div>
+          <div class="product-grid" id="resultsGrid" aria-live="polite"></div>
+          <nav class="pagination" id="pagination" aria-label="Results pages"></nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="footer-brand">
+        <span class="brand-mark brand-mark--dark" aria-hidden="true">🛒</span>
+        <div>
+          <strong>thelawala</strong>
+          <small>Grocery search reference portal</small>
+        </div>
+      </div>
+      <p>
+        <strong>Synthetic data only.</strong> Catalogue, inventory, search logs and metrics are generated fixtures.
+        This is not a production store and does not claim real Thelawala traffic, stock or conversion.
+      </p>
+      <div class="footer-links">
+        <a href="/docs" target="_blank" rel="noreferrer">API docs</a>
+        <a href="/api/v1/health" target="_blank" rel="noreferrer">Health</a>
+        <a href="/api/v1/meta" target="_blank" rel="noreferrer">Catalogue meta</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="overlay" id="cartOverlay" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-labelledby="cartTitle">
+    <div class="cart-drawer__head">
+      <div>
+        <span class="eyebrow">Demo basket</span>
+        <h2 id="cartTitle">Your groceries</h2>
+      </div>
+      <button class="icon-button" type="button" id="closeCart" aria-label="Close basket">×</button>
+    </div>
+    <div class="cart-drawer__body">
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-empty" id="cartEmpty">
+        <span aria-hidden="true">🧺</span>
+        <strong>Your basket is empty</strong>
+        <small>Add a product from the search results or shelf picks.</small>
+        <button class="primary-button primary-button--small" type="button" id="emptyCartBrowse">Browse groceries</button>
+      </div>
+    </div>
+    <div class="cart-drawer__foot">
+      <div class="cart-subtotal"><span>Subtotal</span><strong id="cartSubtotal">₹0</strong></div>
+      <p class="cart-note">Synthetic catalogue · checkout, payments and delivery are not connected.</p>
+      <button class="primary-button primary-button--full" type="button" id="checkoutButton">Review basket</button>
+    </div>
+  </aside>
+
+  <div id="productModalRoot"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

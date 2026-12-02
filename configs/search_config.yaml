@@ -1,0 +1,108 @@
+project:
+  name: Thelawala Grocery Search
+  data_dir: data/raw
+  artifacts_dir: artifacts
+
+data:
+  catalog_file: catalog.csv
+  inventory_file: inventory.csv
+  search_log_file: search_log.jsonl
+  stale_inventory_days: 14
+
+retrieval:
+  candidate_depth: 100
+  bm25:
+    enabled: true
+    k1: 1.5
+    b: 0.75
+    field_weights:
+      name: 3.0
+      brand: 2.0
+      aliases: 2.0
+      category: 1.0
+      description: 1.0
+  semantic:
+    enabled: auto
+    model_name: intfloat/multilingual-e5-small
+    fallback_model: null
+    query_prefix: "query: "
+    passage_prefix: "passage: "
+    batch_size: 32
+    cache_file: semantic_e5_small.npz
+  character:
+    enabled: true
+    ngram_min: 2
+    ngram_max: 5
+    max_features: 200000
+    sublinear_tf: true
+  fuzzy:
+    enabled: true
+    scorer: WRatio
+    score_cutoff: 70
+    limit: 50
+    restrict_to_shortlist: true
+    shortlist_size: 200
+  metadata:
+    enabled: true
+
+fusion:
+  method: rrf
+  k: 60
+  weights:
+    bm25: 1.0
+    semantic: 1.0
+    character: 0.8
+    fuzzy: 0.5
+    metadata: 0.6
+
+reranker:
+  enabled: false
+  model_name: BAAI/bge-reranker-base
+  top_n: 30
+  alpha: 0.7
+
+business:
+  hard_price_filter: true
+  hard_brand_filter: false
+  hard_size_filter: false
+  brand_exact_boost: 0.20
+  brand_partial_boost: 0.10
+  private_label_boost: 0.03
+  private_label_min_relevance: 0.15
+  size_exact_boost: 0.15
+  size_close_boost: 0.07
+  size_close_tolerance: 0.10
+  category_exact_boost: 0.08
+  category_related_boost: 0.04
+  popularity_boost: 0.05
+  affinity_boost: 0.05
+  availability_mode: tier_first
+  out_of_stock_visible: true
+  # Drop coincidental character/fuzzy hits before availability tiering.  The
+  # score is relative to the best fused candidate for the query.
+  min_relative_relevance: 0.35
+
+search:
+  top_k: 10
+  max_top_k: 500
+  max_query_length: 200
+  portal_page_size: 24
+  portal_max_page_size: 60
+  portal_result_cap: 500
+
+app:
+  title: Thelawala Grocery Search
+  portal_title: Thelawala Groceries
+  examples:
+    - "paalu"
+    - "godavari milk"
+    - "oil under 200"
+    - "atta 5kg"
+    - "panner"
+    - "doodh under 60"
+
+evaluation:
+  queries_file: queries.jsonl
+  judgments_file: relevance_judgments.jsonl
+  split: test
+  top_k: 10

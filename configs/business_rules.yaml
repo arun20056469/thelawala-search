@@ -1,0 +1,31 @@
+# Business/category rules.
+# Each rule penalises products containing a product term when the query asks
+# for the broader term, unless the query itself asks for the specific term.
+category_rules:
+  - query_terms: ["milk"]
+    product_terms: ["flavoured milk", "flavored milk", "milk powder"]
+    unless_query_terms: ["flavoured", "flavored", "powder", "chocolate", "choco"]
+    penalty: 0.08
+  - query_terms: ["rice"]
+    product_terms: ["rice bran"]
+    unless_query_terms: ["bran"]
+    penalty: 0.10
+  - query_terms: ["oil"]
+    product_terms: ["hair oil", "body oil", "baby oil"]
+    unless_query_terms: ["hair", "body", "baby"]
+    penalty: 0.10
+  - query_terms: ["tea"]
+    product_terms: ["tea powder", "tea bags"]
+    unless_query_terms: ["powder", "bags"]
+    penalty: 0.02
+
+# Positive intent rules for specific product variants. These are applied only
+# when the customer explicitly mentions the variant, so a plain "milk" query
+# still prefers regular milk.
+intent_rules:
+  - query_terms: ["chocolate", "choco"]
+    product_terms: ["chocolate", "flavoured milk", "flavored milk"]
+    mismatch_terms: ["cow milk", "toned milk", "milk powder", "curd", "paneer", "ghee", "butter"]
+    boost: 0.35
+    mismatch_penalty: 0.18
+    reason: "matches chocolate/flavoured milk intent"

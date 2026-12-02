@@ -1,0 +1,100 @@
+{"query": "paalu", "split": "dev", "match_terms": ["milk"], "category": "Dairy & Eggs", "notes": "Telugu transliteration for milk"}
+{"query": "doodh", "split": "dev", "match_terms": ["milk"], "category": "Dairy & Eggs", "notes": "Hindi transliteration for milk"}
+{"query": "panner", "split": "dev", "match_terms": ["paneer"], "category": "Dairy & Eggs", "notes": "Common paneer misspelling"}
+{"query": "biyyam", "split": "dev", "match_terms": ["rice"], "category": "Rice & Dal", "notes": "Telugu for rice"}
+{"query": "chawal", "split": "dev", "match_terms": ["rice"], "category": "Rice & Dal", "notes": "Hindi for rice"}
+{"query": "kandi pappu", "split": "dev", "match_terms": ["toor dal"], "category": "Rice & Dal", "notes": "Telugu for toor dal"}
+{"query": "pasupu", "split": "dev", "match_terms": ["turmeric"], "category": "Spices & Masala", "notes": "Telugu for turmeric"}
+{"query": "haldi", "split": "dev", "match_terms": ["turmeric"], "category": "Spices & Masala", "notes": "Hindi for turmeric"}
+{"query": "noone", "split": "dev", "match_terms": ["oil"], "category": "Oils & Ghee", "notes": "Telugu for oil"}
+{"query": "godhuma pindi", "split": "dev", "match_terms": ["atta"], "category": "Atta & Flour", "notes": "Telugu for wheat flour"}
+{"query": "oil under 200", "split": "dev", "match_terms": ["oil"], "category": "Oils & Ghee", "price_max": 200, "notes": "Price-constrained oil"}
+{"query": "atta 5kg", "split": "dev", "match_terms": ["atta"], "category": "Atta & Flour", "size_value": 5000, "size_unit": "g", "notes": "Pack-size query"}
+{"query": "doodh under 60", "split": "dev", "match_terms": ["milk"], "category": "Dairy & Eggs", "price_max": 60, "notes": "Hindi + budget"}
+{"query": "rice between 100 and 300", "split": "dev", "match_terms": ["rice"], "category": "Rice & Dal", "price_min": 100, "price_max": 300, "notes": "Price range"}
+{"query": "ghee below 500", "split": "dev", "match_terms": ["ghee"], "category": "Dairy & Eggs", "price_max": 500, "notes": "Ghee budget"}
+{"query": "shampoo", "split": "dev", "match_terms": ["shampoo"], "category": "Personal Care", "notes": "Category product"}
+{"query": "shampo", "split": "dev", "match_terms": ["shampoo"], "category": "Personal Care", "notes": "Typo"}
+{"query": "toothpaste", "split": "dev", "match_terms": ["toothpaste"], "category": "Personal Care", "notes": "Category product"}
+{"query": "detergent", "split": "dev", "match_terms": ["detergent"], "category": "Household Cleaning", "notes": "Category product"}
+{"query": "biscits", "split": "dev", "match_terms": ["biscuit"], "category": "Snacks & Biscuits", "notes": "Typo"}
+{"query": "noodels", "split": "dev", "match_terms": ["noodles"], "category": "Packaged Foods", "notes": "Typo"}
+{"query": "tomatos", "split": "dev", "match_terms": ["tomato"], "category": "Fruits & Vegetables", "notes": "Typo"}
+{"query": "tomato", "split": "dev", "match_terms": ["tomato"], "category": "Fruits & Vegetables", "notes": "Produce"}
+{"query": "banana", "split": "dev", "match_terms": ["banana"], "category": "Fruits & Vegetables", "notes": "Produce"}
+{"query": "onion", "split": "dev", "match_terms": ["onion"], "category": "Fruits & Vegetables", "notes": "Produce"}
+{"query": "potato", "split": "dev", "match_terms": ["potato"], "category": "Fruits & Vegetables", "notes": "Produce"}
+{"query": "godavari milk", "split": "dev", "brand": "Godavari Dairy", "match_terms": ["milk"], "category": "Dairy & Eggs", "notes": "Brand + product"}
+{"query": "aavin butter", "split": "dev", "brand": "Aavin", "match_terms": ["butter"], "category": "Dairy & Eggs", "notes": "Brand + product"}
+{"query": "amul ghee", "split": "dev", "brand": "Amul", "match_terms": ["ghee"], "category": "Dairy & Eggs", "notes": "Brand + product"}
+{"query": "fortune sunflower oil", "split": "dev", "brand": "Fortune", "match_terms": ["sunflower oil"], "category": "Oils & Ghee", "notes": "Brand + product"}
+{"query": "aashirvaad atta", "split": "dev", "brand": "Aashirvaad", "match_terms": ["atta"], "category": "Atta & Flour", "notes": "Brand + product"}
+{"query": "thela select atta", "split": "dev", "brand": "Thela Select", "match_terms": ["atta"], "category": "Atta & Flour", "notes": "Private label + product"}
+{"query": "milk 500ml", "split": "dev", "match_terms": ["milk"], "category": "Dairy & Eggs", "size_value": 500, "size_unit": "ml", "notes": "Product + pack size"}
+{"query": "tea 500g", "split": "dev", "match_terms": ["tea"], "category": "Beverages", "size_value": 500, "size_unit": "g", "notes": "Product + pack size"}
+{"query": "cooking oil 1L", "split": "dev", "match_terms": ["oil"], "category": "Oils & Ghee", "size_value": 1000, "size_unit": "ml", "notes": "Product + pack size"}
+{"query": "Amul milk 500ml under 100", "split": "dev", "brand": "Amul", "match_terms": ["milk"], "category": "Dairy & Eggs", "price_max": 100, "size_value": 500, "size_unit": "ml", "notes": "Combined constraints"}
+{"query": "Fortune sunflower oil 1L under 200", "split": "dev", "brand": "Fortune", "match_terms": ["sunflower oil"], "category": "Oils & Ghee", "price_max": 200, "size_value": 1000, "size_unit": "ml", "notes": "Combined constraints"}
+{"query": "Aashirvaad whole wheat atta", "split": "dev", "brand": "Aashirvaad", "match_terms": ["whole wheat atta"], "required_terms": ["aashirvaad", "whole wheat atta"], "category": "Atta & Flour", "notes": "Exact product name"}
+{"query": "Amul Ghee", "split": "dev", "brand": "Amul", "match_terms": ["ghee"], "category": "Dairy & Eggs", "notes": "Exact product name"}
+{"query": "Dove Shampoo", "split": "dev", "brand": "Dove", "match_terms": ["shampoo"], "category": "Personal Care", "notes": "Exact product name"}
+{"query": "milk", "split": "dev", "match_terms": ["milk"], "category": "Dairy & Eggs", "exclude_terms": ["flavoured milk", "flavored milk", "milk powder"], "notes": "Ambiguous milk query"}
+{"query": "oil", "split": "dev", "match_terms": ["oil"], "category": "Oils & Ghee", "exclude_terms": ["hair oil", "body oil", "baby oil"], "notes": "Ambiguous oil query"}
+{"query": "rice", "split": "dev", "match_terms": ["rice"], "category": "Rice & Dal", "exclude_terms": ["rice bran"], "notes": "Ambiguous rice query"}
+{"query": "tea", "split": "dev", "match_terms": ["tea"], "category": "Beverages", "exclude_terms": ["fruit juice", "soft drink"], "notes": "Ambiguous tea query"}
+{"query": "washing powder", "split": "dev", "match_terms": ["detergent"], "category": "Household Cleaning", "notes": "Alias for detergent"}
+{"query": "4 x 100 g", "split": "dev", "size_value": 400, "size_unit": "g", "notes": "Multi-pack size"}
+{"query": "12 pcs", "split": "dev", "size_value": 12, "size_unit": "pcs", "notes": "Count pack size"}
+{"query": "500g", "split": "dev", "size_value": 500, "size_unit": "g", "notes": "Size only"}
+{"query": "1L", "split": "dev", "size_value": 1000, "size_unit": "ml", "notes": "Size only"}
+{"query": "atta above 200", "split": "dev", "match_terms": ["atta"], "category": "Atta & Flour", "price_min": 200, "notes": "Minimum price"}
+{"query": "ghee above 500", "split": "dev", "match_terms": ["ghee"], "category": "Dairy & Eggs", "price_min": 500, "notes": "Minimum price"}
+{"query": "Amul milk", "split": "dev", "brand": "Amul", "match_terms": ["milk"], "category": "Dairy & Eggs", "notes": "Brand + product"}
+{"query": "Aavin milk", "split": "dev", "brand": "Aavin", "match_terms": ["milk"], "category": "Dairy & Eggs", "notes": "Brand + product"}
+{"query": "Heritage paneer", "split": "dev", "brand": "Heritage", "match_terms": ["paneer"], "category": "Dairy & Eggs", "notes": "Brand + product"}
+{"query": "Tata tea", "split": "dev", "brand": "Tata Tea", "match_terms": ["tea"], "category": "Beverages", "notes": "Brand + product"}
+{"query": "Nescafe tea", "split": "dev", "brand": "Nescafe", "match_terms": ["tea"], "category": "Beverages", "notes": "Brand + product"}
+{"query": "Maggi noodles", "split": "dev", "brand": "Maggi", "match_terms": ["noodles"], "category": "Packaged Foods", "notes": "Brand + product"}
+{"query": "Surf Excel detergent", "split": "dev", "brand": "Surf Excel", "match_terms": ["detergent"], "category": "Household Cleaning", "notes": "Brand + product"}
+{"query": "Britannia biscuits", "split": "dev", "brand": "Britannia", "match_terms": ["biscuit"], "category": "Snacks & Biscuits", "notes": "Brand + product"}
+{"query": "Everest turmeric", "split": "dev", "brand": "Everest", "match_terms": ["turmeric"], "category": "Spices & Masala", "notes": "Brand + product"}
+{"query": "paalu 500ml", "split": "test", "match_terms": ["milk"], "category": "Dairy & Eggs", "size_value": 500, "size_unit": "ml", "notes": "Held-out Telugu + size"}
+{"query": "doodh 1L", "split": "test", "match_terms": ["milk"], "category": "Dairy & Eggs", "size_value": 1000, "size_unit": "ml", "notes": "Held-out Hindi + size"}
+{"query": "panner 200g", "split": "test", "match_terms": ["paneer"], "category": "Dairy & Eggs", "size_value": 200, "size_unit": "g", "notes": "Held-out typo + size"}
+{"query": "biyyam 5kg", "split": "test", "match_terms": ["rice"], "category": "Rice & Dal", "size_value": 5000, "size_unit": "g", "notes": "Held-out Telugu + size"}
+{"query": "kandi pappu 500g", "split": "test", "match_terms": ["toor dal"], "category": "Rice & Dal", "size_value": 500, "size_unit": "g", "notes": "Held-out Telugu + size"}
+{"query": "pasupu 100g", "split": "test", "match_terms": ["turmeric"], "category": "Spices & Masala", "size_value": 100, "size_unit": "g", "notes": "Held-out Telugu + size"}
+{"query": "haldi 100g", "split": "test", "match_terms": ["turmeric"], "category": "Spices & Masala", "size_value": 100, "size_unit": "g", "notes": "Held-out Hindi + size"}
+{"query": "noone 1L", "split": "test", "match_terms": ["oil"], "category": "Oils & Ghee", "size_value": 1000, "size_unit": "ml", "notes": "Held-out Telugu + size"}
+{"query": "godhuma pindi 5kg", "split": "test", "match_terms": ["atta"], "category": "Atta & Flour", "size_value": 5000, "size_unit": "g", "notes": "Held-out Telugu + size"}
+{"query": "Amul butter 200g", "split": "test", "brand": "Amul", "match_terms": ["butter"], "category": "Dairy & Eggs", "size_value": 200, "size_unit": "g", "notes": "Held-out brand + size"}
+{"query": "Aavin curd 200g", "split": "test", "brand": "Aavin", "match_terms": ["curd"], "category": "Dairy & Eggs", "size_value": 200, "size_unit": "g", "notes": "Held-out brand + size"}
+{"query": "Heritage paneer 200g", "split": "test", "brand": "Heritage", "match_terms": ["paneer"], "category": "Dairy & Eggs", "size_value": 200, "size_unit": "g", "notes": "Held-out brand + size + missing inventory"}
+{"query": "Fortune sunflower oil 1L under 700", "split": "test", "brand": "Fortune", "match_terms": ["sunflower oil"], "category": "Oils & Ghee", "price_max": 700, "size_value": 1000, "size_unit": "ml", "notes": "Held-out combined constraints"}
+{"query": "Saffola groundnut oil 1L under 700", "split": "test", "brand": "Saffola", "match_terms": ["groundnut oil"], "category": "Oils & Ghee", "price_max": 700, "size_value": 1000, "size_unit": "ml", "notes": "Held-out combined constraints"}
+{"query": "Tata Tea 500g under 800", "split": "test", "brand": "Tata Tea", "match_terms": ["tea"], "category": "Beverages", "price_max": 800, "size_value": 500, "size_unit": "g", "notes": "Held-out combined constraints"}
+{"query": "Dove shampoo 180ml under 100", "split": "test", "brand": "Dove", "match_terms": ["shampoo"], "category": "Personal Care", "price_max": 100, "size_value": 180, "size_unit": "ml", "notes": "Held-out combined constraints"}
+{"query": "Surf Excel detergent 1kg", "split": "test", "brand": "Surf Excel", "match_terms": ["detergent"], "category": "Household Cleaning", "size_value": 1000, "size_unit": "g", "notes": "Held-out brand + size"}
+{"query": "Britannia biscuits 200g", "split": "test", "brand": "Britannia", "match_terms": ["biscuit"], "category": "Snacks & Biscuits", "size_value": 200, "size_unit": "g", "notes": "Held-out brand + size"}
+{"query": "Maggi noodles 280g", "split": "test", "brand": "Maggi", "match_terms": ["noodles"], "category": "Packaged Foods", "size_value": 280, "size_unit": "g", "notes": "Held-out brand + size"}
+{"query": "Local Produce onion 1kg", "split": "test", "brand": "Local Produce", "match_terms": ["onion"], "category": "Fruits & Vegetables", "size_value": 1000, "size_unit": "g", "notes": "Held-out brand + size"}
+{"query": "Amul", "split": "test", "brand": "Amul", "notes": "Brand-only query"}
+{"query": "Thela Select", "split": "test", "brand": "Thela Select", "notes": "Private-label brand-only query"}
+{"query": "Aavin", "split": "test", "brand": "Aavin", "notes": "Brand-only query"}
+{"query": "Fortune", "split": "test", "brand": "Fortune", "notes": "Brand-only query"}
+{"query": "dairy", "split": "test", "category": "Dairy & Eggs", "notes": "Category-only query"}
+{"query": "snacks", "split": "test", "category": "Snacks & Biscuits", "notes": "Category-only query"}
+{"query": "spices", "split": "test", "category": "Spices & Masala", "notes": "Category-only query"}
+{"query": "beverages", "split": "test", "category": "Beverages", "notes": "Category-only query"}
+{"query": "personal care", "split": "test", "category": "Personal Care", "notes": "Category-only query"}
+{"query": "household cleaning", "split": "test", "category": "Household Cleaning", "notes": "Category-only query"}
+{"query": "xyz123random", "split": "test", "expect_empty": true, "notes": "No-match query"}
+{"query": "dragonfruit", "split": "test", "expect_empty": true, "notes": "No-match query"}
+{"query": "glutenfreebread", "split": "test", "expect_empty": true, "notes": "No-match query"}
+{"query": "qwertyuiop", "split": "test", "expect_empty": true, "notes": "No-match query"}
+{"query": "200 se kam", "split": "test", "expect_empty": true, "notes": "Price-only query has no product intent"}
+{"query": "₹100 se kam", "split": "test", "expect_empty": true, "notes": "Price-only query has no product intent"}
+{"query": "under 100", "split": "test", "expect_empty": true, "notes": "Price-only query has no product intent"}
+{"query": "between 100 and 300", "split": "test", "expect_empty": true, "notes": "Price-only query has no product intent"}
+{"query": "1 pc", "split": "test", "size_value": 1, "size_unit": "pcs", "notes": "Size-only query"}
+{"query": "sachet", "split": "test", "size_raw": "sachet", "notes": "Size-only query"}
