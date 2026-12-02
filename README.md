@@ -11,8 +11,11 @@ FastAPI service, exact batch JSONL runner and a Next.js storefront.
 > independent checks used during development are recorded in
 > [`AI_USAGE.md`](AI_USAGE.md).
 
-For a detailed technical walkthrough of the search pipeline, ranking rules,
-evaluation and a Google research map, see
+For the client demo, see
+[`docs/CLIENT_DEMO_GUIDE.md`](docs/CLIENT_DEMO_GUIDE.md) and
+[`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md). For a detailed technical
+walkthrough of the search pipeline, ranking rules, evaluation and a Google
+research map, see
 [`docs/SEARCH_IMPLEMENTATION.md`](docs/SEARCH_IMPLEMENTATION.md).
 
 ## What is implemented
