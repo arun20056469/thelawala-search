@@ -22,6 +22,14 @@ ROOT = Path(__file__).resolve().parent
 FRONTEND = ROOT / "frontend"
 
 
+def port_in_use(port: int) -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+            return True
+    except OSError:
+        return False
+
+
 def wait_for_port(port: int, timeout: float = 75.0) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -31,6 +39,14 @@ def wait_for_port(port: int, timeout: float = 75.0) -> bool:
         except OSError:
             time.sleep(0.5)
     return False
+
+
+def require_free_port(port: int, role: str, flag: str) -> None:
+    if port_in_use(port):
+        raise SystemExit(
+            f"Port {port} is already in use ({role}). "
+            f"Stop the existing process or choose another port with {flag} <port>."
+        )
 
 
 def npm_command() -> str:
@@ -76,6 +92,9 @@ def main() -> int:
     if not FRONTEND.exists():
         raise SystemExit(f"Frontend directory not found: {FRONTEND}")
 
+    require_free_port(args.backend_port, "FastAPI search service", "--backend-port")
+    require_free_port(args.frontend_port, "Next.js storefront", "--frontend-port")
+
     npm = npm_command()
     if not (FRONTEND / "node_modules").exists():
         print("Installing frontend dependencies...")
@@ -113,6 +132,11 @@ def main() -> int:
         print("Starting Next.js storefront...")
         frontend = subprocess.Popen(frontend_cmd, cwd=FRONTEND, env=frontend_env)
 
+        print("Waiting for the FastAPI search service to warm up...")
+        if not wait_for_port(args.backend_port, timeout=180.0):
+            print("The FastAPI search service did not open its port in time. Check the output above.")
+            return 1
+
         if wait_for_port(args.frontend_port):
             url = f"http://127.0.0.1:{args.frontend_port}"
             print(f"\nThelawala platform: {url}")
@@ -122,6 +146,7 @@ def main() -> int:
                 webbrowser.open(url)
         else:
             print("The frontend did not open its port in time. Check the output above.")
+            return 1
 
         while True:
             if backend.poll() is not None:
