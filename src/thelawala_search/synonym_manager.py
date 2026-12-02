@@ -92,6 +92,17 @@ class SynonymManager:
         for concept, terms in self.concepts.items():
             for term in terms:
                 self.alias_to_concepts.setdefault(term, set()).add(concept)
+
+        # Single-token Latin aliases that are not the canonical English
+        # concept name are useful transliteration signals ("paalu", "doodh",
+        # "panner").  Multi-word English phrases are deliberately excluded.
+        concept_names = {concept.replace("_", " ") for concept in self.concepts}
+        self.transliterated_aliases = {
+            term
+            for terms in self.concepts.values()
+            for term in terms
+            if term.isascii() and " " not in term and term not in concept_names and len(term) > 2
+        }
         self.concept_categories: dict[str, str] = {
             concept: category
             for concept, category in _CONCEPT_CATEGORIES.items()

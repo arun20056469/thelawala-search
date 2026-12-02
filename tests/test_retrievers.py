@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from copy import deepcopy
+
+from thelawala_search.bm25_retriever import BM25Retriever
 from thelawala_search.fusion import reciprocal_rank_fusion
 from thelawala_search.models import Candidate
 
@@ -7,6 +10,16 @@ from thelawala_search.models import Candidate
 def test_bm25_retrieves_milk_for_paalu(engine, parser, catalog):
     parsed = parser.parse("paalu")
     candidates = engine.bm25.retrieve(parsed, depth=10)
+    assert candidates
+    names = [catalog.by_sku[candidate.sku].name.lower() for candidate in candidates]
+    assert any("milk" in name for name in names)
+
+
+def test_bm25f_retrieves_milk_for_paalu(parser, catalog, config):
+    bm25_config = deepcopy(config)
+    bm25_config["retrieval"]["bm25"]["method"] = "bm25f"
+    retriever = BM25Retriever(catalog.products, bm25_config)
+    candidates = retriever.retrieve(parser.parse("paalu"), depth=10)
     assert candidates
     names = [catalog.by_sku[candidate.sku].name.lower() for candidate in candidates]
     assert any("milk" in name for name in names)

@@ -1,16 +1,16 @@
 {"query": "milk", "results": ["SKU0025", "SKU0026", "SKU0017", "SKU0033", "SKU0002", "SKU0049", "SKU0001", "SKU0057", "SKU0073", "SKU0065"]}
 {"query": "rice", "results": ["SKU0226", "SKU0219", "SKU0249", "SKU0213", "SKU0207", "SKU0286", "SKU0255", "SKU0279", "SKU0237", "SKU0261"]}
-{"query": "paalu", "results": ["SKU0017", "SKU0001", "SKU0033", "SKU0026", "SKU0025", "SKU0049", "SKU0073", "SKU0002", "SKU0057", "SKU0065"]}
+{"query": "paalu", "results": ["SKU0017", "SKU0033", "SKU0001", "SKU0026", "SKU0049", "SKU0025", "SKU0073", "SKU0002", "SKU0057", "SKU0065"]}
 {"query": "दूध", "results": ["SKU0026", "SKU0017", "SKU0033", "SKU0002", "SKU0049", "SKU0025", "SKU0001", "SKU0073", "SKU0057", "SKU0065"]}
 {"query": "పెరుగు", "results": ["SKU0027", "SKU0003", "SKU0019", "SKU0059", "SKU0011", "SKU0067", "SKU0083", "SKU0043", "SKU0051", "SKU0099"]}
 {"query": "kandi pappu", "results": ["SKU0203", "SKU0233", "SKU0263", "SKU0293", "SKU0251", "SKU0239", "SKU0209", "SKU0269", "SKU0299", "SKU0257"]}
 {"query": "panner", "results": ["SKU0036", "SKU0012", "SKU0044", "SKU0092", "SKU0060", "SKU0028", "SKU0084", "SKU0100", "SKU0068", "SKU0052"]}
-{"query": "MILK CHOCOLAATE", "results": ["SKU0032", "SKU0056", "SKU0040", "SKU0008", "SKU0024", "SKU0080", "SKU0096", "SKU0064", "SKU0048", "SKU0002"]}
-{"query": "godavari milk", "results": ["SKU0001", "SKU0081", "SKU0041", "SKU0018", "SKU0011", "SKU0058", "SKU0098", "SKU0028", "SKU0008", "SKU0021"]}
+{"query": "MILK CHOCOLAATE", "results": ["SKU0032", "SKU0056", "SKU0040", "SKU0008", "SKU0024", "SKU0080", "SKU0096", "SKU0048", "SKU0064", "SKU0002"]}
+{"query": "godavari milk", "results": ["SKU0001", "SKU0081", "SKU0041", "SKU0018", "SKU0058", "SKU0011", "SKU0098", "SKU0028", "SKU0051", "SKU0021"]}
 {"query": "deccan gold oil", "results": ["SKU0311", "SKU0301", "SKU0341", "SKU0361", "SKU0381", "SKU0336", "SKU0316", "SKU0356", "SKU0326", "SKU0346"]}
-{"query": "oil under 200", "results": ["SKU0356", "SKU0310", "SKU0305", "SKU0340", "SKU0325", "SKU0315", "SKU0360", "SKU0345", "SKU0380", "SKU0355"]}
-{"query": "ghee under 500", "results": ["SKU0014", "SKU0046", "SKU0086", "SKU0030", "SKU0022", "SKU0070", "SKU0094", "SKU0062", "SKU0038", "SKU0078"]}
-{"query": "atta 5kg", "results": ["SKU0156", "SKU0131", "SKU0136", "SKU0176", "SKU0181", "SKU0102", "SKU0132", "SKU0101", "SKU0117", "SKU0126"]}
+{"query": "oil under 200", "results": ["SKU0356", "SKU0305", "SKU0310", "SKU0325", "SKU0340", "SKU0315", "SKU0345", "SKU0360", "SKU0380", "SKU0355"]}
+{"query": "ghee under 500", "results": ["SKU0014", "SKU0086", "SKU0046", "SKU0030", "SKU0022", "SKU0094", "SKU0070", "SKU0062", "SKU0038", "SKU0078"]}
+{"query": "atta 5kg", "results": ["SKU0156", "SKU0131", "SKU0136", "SKU0176", "SKU0181", "SKU0102", "SKU0132", "SKU0117", "SKU0101", "SKU0147"]}
 {"query": "cheap rice", "results": ["SKU0298", "SKU0208", "SKU0291", "SKU0219", "SKU0225", "SKU0232", "SKU0226", "SKU0238", "SKU0220", "SKU0250"]}
 {"query": "cheapest milk", "results": ["SKU0057", "SKU0002", "SKU0042", "SKU0041", "SKU0090", "SKU0089", "SKU0017", "SKU0025", "SKU0097", "SKU0082"]}
 {"query": "fish", "results": []}

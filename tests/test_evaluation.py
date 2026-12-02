@@ -52,3 +52,6 @@ def test_aggregate_handles_empty_and_expected_empty():
 def test_variant_overrides_are_consistent():
     assert variant_overrides("bm25")["retrieval"]["semantic"]["enabled"] is False
     assert variant_overrides("hybrid_business")["fusion"]["weights"]["fuzzy"] == 0.5
+    assert variant_overrides("hybrid_business")["fusion"]["adaptive"]["enabled"] is False
+    assert variant_overrides("hybrid_business_adaptive")["fusion"]["adaptive"]["enabled"] is True
+    assert variant_overrides("hybrid_business_adaptive_bm25f")["retrieval"]["bm25"]["method"] == "bm25f"

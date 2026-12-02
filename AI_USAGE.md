@@ -21,6 +21,8 @@
   runner and Next.js storefront.
 - Drafting and refactoring the query parser, retrievers, ranker, batch runner,
   tests and documentation.
+- Adding query-adaptive RRF profiles, constrained-query candidate overfetch,
+  filter-aware eligible-SKU prechecks and the optional BM25F index.
 - Debugging the typeahead image mapping, prefix fallback, Unicode aliases,
   brand/category fallback, cheapest-first ordering and chocolate-variant
   ranking.

@@ -17,13 +17,18 @@ FastAPI service, exact batch JSONL runner and a Next.js storefront.
   transliteration aliases plus Devanagari and Telugu script aliases,
   brand/category detection, price range and cheapest-first parsing, pack-size
   parsing, conservative spell correction and no-match gating.
-- **Retrieval**: BM25 over product fields, multilingual E5 dense retrieval
-  (`intfloat/multilingual-e5-small`), character TF-IDF, RapidFuzz over a shortlist,
-  and a metadata retriever for size-only and structured queries.
-- **Fusion**: weighted Reciprocal Rank Fusion (RRF).
-- **Ranking**: hard price and discontinued-product filters; soft brand,
-  pack-size, category, private-label, popularity and affinity boosts; explicit
-  availability tiers.
+- **Retrieval**: BM25 over product fields (with an optional BM25F index that
+  combines weighted field term frequencies before saturation), multilingual E5
+  dense retrieval (`intfloat/multilingual-e5-small`), character TF-IDF,
+  RapidFuzz over a shortlist, and a metadata retriever for size-only and
+  structured queries.
+- **Fusion**: query-adaptive weighted Reciprocal Rank Fusion (RRF). Typo,
+  transliteration, brand and price/pack-size profiles adjust the source
+  weights per query; the base weights remain the fallback.
+- **Ranking**: hard price and discontinued-product filters applied before
+  candidate ranking; a deeper eligible candidate pool for constrained queries;
+  soft brand, pack-size, category, private-label, popularity and affinity
+  boosts; explicit availability tiers.
 - **Interfaces**: a Next.js grocery storefront with ten-item live typeahead,
   versioned FastAPI endpoints, command-line search, a package-level
   `search(query)` that returns SKU ids, exact JSONL batch search, a Streamlit
@@ -33,10 +38,11 @@ FastAPI service, exact batch JSONL runner and a Next.js storefront.
   `unknown`; out-of-stock products can be shown with restock dates but are
   ordered below in-stock products.
 - **Tests**: pytest coverage for normalization, parsing, script aliases,
-  cheapest-first intent, data joins, retrieval, fusion, ranking, constraints,
-  chocolate-variant intent, batch output, evaluation metrics, storefront
-  service/API pagination, facets, typeahead prefix fallback and static portal
-  assets. The suite currently has 107 passing tests.
+  cheapest-first intent, data joins, retrieval, adaptive fusion, BM25F,
+  filter-aware candidate eligibility, ranking, constraints, chocolate-variant
+  intent, batch output, evaluation metrics, storefront service/API pagination,
+  facets, typeahead prefix fallback and static portal assets. The suite
+  currently has 114 passing tests.
 
 ## Quick start
 
@@ -335,12 +341,46 @@ smoke test, not a capacity-planning benchmark or a production SLO claim. Use
 query
   -> normalization + transliteration/alias expansion
   -> price / pack-size / brand / category parsing
+  -> hard-filter eligibility set (price, discontinued, storefront filters)
   -> BM25 | E5 dense | character TF-IDF | RapidFuzz | metadata
-  -> weighted RRF
-  -> hard filters (price, discontinued)
+  -> query-adaptive weighted RRF
+  -> hard filters re-checked in the ranker
   -> business/availability ranking
   -> top-k results + diagnostics
 ```
+
+### Adaptive fusion and constrained retrieval
+
+RRF is still the fusion method, but source weights now have small
+multiplicative profiles:
+
+- **Constrained** (`price`, `pack size`, storefront filters): metadata and BM25
+  get a modest lift; broad dense/character evidence is slightly damped.
+- **Brand**: BM25 gets a modest lift because exact brand tokens are strong.
+- **Typo**: character TF-IDF and RapidFuzz get a lift, while BM25 is slightly
+  damped.
+- **Transliteration**: E5 gets a lift for curated Latin transliterations
+  (`paalu`, `doodh`) and non-Latin scripts.
+
+Profiles compose, so `doodh under 60` uses both the constrained and
+transliteration profiles. The configured multipliers are deliberately small,
+bounded and data-driven; the base RRF weights remain the fallback when no
+profile applies.
+
+Constrained queries also retrieve a deeper candidate pool
+(`retrieval.constrained_candidate_depth`, default 300) and pre-compute the
+eligible SKU set before retrieval. Discontinued and hard-filtered products
+therefore cannot consume the top-100 candidate budget and create a false
+zero-result. The ranker still re-checks every hard constraint before returning a
+result.
+
+BM25 has two implementations:
+
+- `field_norm` (default): per-field BM25 scores, each normalised by its field
+  maximum and summed with field weights.
+- `bm25f`: combines weighted field term frequencies before BM25 saturation.
+  It is available and benchmarked, but the default remains `field_norm` because
+  it performed slightly better on the full synthetic E5 run.
 
 ### Query parsing details
 
@@ -412,17 +452,27 @@ Final test-split table (top-10, synthetic):
 
 | Variant | P@10 | R@10 | NDCG@10 | MRR | Zero-result | No-match success | Constraint violations | p50 ms | p95 ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| bm25 | 0.6500 | 0.5747 | 0.9154 | 0.9688 | 20.00% | 100.00% | 0 | 10.0 | 20.4 |
-| bm25_char | 0.6625 | 0.6001 | 0.9400 | 1.0000 | 20.00% | 100.00% | 0 | 15.8 | 27.1 |
-| bm25_dense | 0.6625 | 0.5949 | 0.9407 | 1.0000 | 20.00% | 100.00% | 0 | 46.1 | 67.7 |
-| hybrid | 0.6500 | 0.5890 | 0.9308 | 1.0000 | 20.00% | 100.00% | 0 | 57.7 | 80.0 |
-| **hybrid_business** | **0.6687** | **0.5996** | **0.9452** | **1.0000** | 20.00% | 100.00% | **0** | **64.4** | **104.9** |
+| bm25 | 0.6500 | 0.5747 | 0.9154 | 0.9688 | 20.00% | 100.00% | 0 | 8.1 | 17.9 |
+| bm25_char | 0.6625 | 0.6001 | 0.9399 | 1.0000 | 20.00% | 100.00% | 0 | 12.8 | 21.2 |
+| bm25_dense | 0.6656 | 0.5973 | 0.9427 | 1.0000 | 20.00% | 100.00% | 0 | 41.6 | 67.2 |
+| hybrid | 0.6500 | 0.5890 | 0.9309 | 1.0000 | 20.00% | 100.00% | 0 | 53.5 | 85.9 |
+| hybrid_business | 0.6719 | 0.6020 | 0.9472 | 1.0000 | 20.00% | 100.00% | 0 | 55.1 | 90.0 |
+| **hybrid_business_adaptive** | **0.6750** | **0.6044** | **0.9496** | **1.0000** | 20.00% | 100.00% | **0** | **56.0** | **83.1** |
+| hybrid_business_adaptive_bm25f | 0.6719 | 0.6020 | 0.9473 | 1.0000 | 20.00% | 100.00% | 0 | 54.4 | 80.5 |
 
-`hybrid_business` is the full system. The other rows ablate retrieval sources
-or soft business boosts while keeping hard filters enabled. The 20% zero-result
-rate is expected: 8 of 40 test queries are deliberately unanswerable, and the
-full system correctly returns zero for all 8. The warm p95 is below the 300 ms
-target in this environment; latency varies a little between runs.
+`hybrid_business_adaptive` is the default full system. `hybrid_business` keeps
+static RRF weights and is the main ablation for the adaptive-fusion change.
+`hybrid_business_adaptive_bm25f` uses the optional BM25F index; on this small
+synthetic set it did not beat the default field-normalised BM25, so BM25F is
+available but not the default. The other rows ablate retrieval sources or soft
+business boosts while keeping hard filters enabled.
+
+The 20% zero-result rate is expected: 8 of 40 test queries are deliberately
+unanswerable, and the full system correctly returns zero for all 8. The warm
+p95 is below the 300 ms target in this environment; latency varies a little
+between runs. Gains from the V2 changes are modest and synthetic: P@10 moved
+from 0.6687 to 0.6750 and NDCG@10 from 0.9452 to 0.9496 versus the previous
+full-system report, with zero constraint violations.
 
 Reproduce:
 
@@ -459,11 +509,12 @@ regenerates the machine-labelled judgments.
 
 Main settings live in `configs/search_config.yaml`:
 
-- retrieval depths and BM25 field weights;
+- retrieval depths, constrained-query overfetch and BM25 field weights /
+  `method: field_norm|bm25f`;
 - E5 model name, prefixes and cache filename;
 - character n-gram range and TF-IDF feature limit;
 - fuzzy scorer, cutoff and shortlist size;
-- RRF `k` and source weights;
+- RRF `k`, base source weights and query-adaptive profile multipliers;
 - business hard/soft constraints and availability mode;
 - app examples and default top-k.
 
@@ -531,7 +582,7 @@ thelawala-search/
 | FastAPI service | `src/thelawala_search/api.py`; `python -m thelawala_search.api` or `portal.py` |
 | Exact JSONL batch output | `python -m thelawala_search.batch ...`; default `--format ids` |
 | Small batch input and result | `examples/batch_queries.txt`, `examples/batch_results.jsonl` |
-| Tests | `tests/`; `python -m pytest` (107 tests) |
+| Tests | `tests/`; `python -m pytest` (114 tests) |
 | Business decisions B1-B7 | `README.md`, section **Business decisions (B1-B7)** |
 | AI usage disclosure | `AI_USAGE.md` |
 | Dependencies | `requirements.txt`; optional editable install in `pyproject.toml` |

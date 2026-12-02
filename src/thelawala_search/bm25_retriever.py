@@ -53,6 +53,85 @@ class _FallbackBM25:
         return scores
 
 
+class _BM25FIndex:
+    """Field-weighted BM25 that combines term frequencies before saturation.
+
+    The original implementation scored every field separately, divided each
+    field by its own maximum and summed the normalised scores.  That makes a
+    weak description match look as strong as a title match on some queries.
+    BM25F instead builds one weighted term-frequency value per document, then
+    applies the usual BM25 saturation.  The field weights therefore retain
+    their intended meaning: title/brand evidence dominates without discarding
+    description or category evidence.
+    """
+
+    def __init__(
+        self,
+        tokens_by_sku: dict[str, dict[str, list[str]]],
+        skus: list[str],
+        field_weights: dict[str, float],
+        k1: float,
+        b: float,
+    ) -> None:
+        self.skus = skus
+        self.field_weights = {field: float(field_weights.get(field, 1.0)) for field in FIELD_NAMES}
+        self.k1 = float(k1)
+        self.b = float(b)
+        self.n_docs = len(skus)
+        self.term_freqs: dict[str, list[Counter]] = {}
+        self.lengths: dict[str, np.ndarray] = {}
+        self.avg_lengths: dict[str, float] = {}
+
+        doc_terms: list[set[str]] = [set() for _ in skus]
+        for field in FIELD_NAMES:
+            corpus = [tokens_by_sku[sku].get(field, []) for sku in skus]
+            counters = [Counter(document) for document in corpus]
+            lengths = np.asarray([len(document) for document in corpus], dtype=float)
+            self.term_freqs[field] = counters
+            self.lengths[field] = lengths
+            self.avg_lengths[field] = float(lengths.mean()) if lengths.size else 0.0
+            if self.field_weights.get(field, 1.0) > 0:
+                for index, counter in enumerate(counters):
+                    doc_terms[index].update(counter)
+
+        df: Counter = Counter()
+        for terms in doc_terms:
+            df.update(terms)
+        self.idf = {
+            term: math.log((self.n_docs - frequency + 0.5) / (frequency + 0.5) + 1.0)
+            for term, frequency in df.items()
+        }
+
+    def get_scores(self, query: list[str]) -> np.ndarray:
+        scores = np.zeros(self.n_docs, dtype=float)
+        if not self.n_docs:
+            return scores
+
+        for term in query:
+            idf = self.idf.get(term)
+            if idf is None:
+                continue
+            weighted_tf = np.zeros(self.n_docs, dtype=float)
+            for field in FIELD_NAMES:
+                weight = self.field_weights.get(field, 1.0)
+                if weight <= 0:
+                    continue
+                term_freq = np.fromiter(
+                    (counter.get(term, 0) for counter in self.term_freqs[field]),
+                    dtype=float,
+                    count=self.n_docs,
+                )
+                if not bool(term_freq.any()):
+                    continue
+                avg_length = self.avg_lengths[field] or 1.0
+                length_norm = 1.0 - self.b + self.b * (self.lengths[field] / avg_length)
+                weighted_tf += weight * (term_freq / np.maximum(length_norm, 1e-9))
+
+            if bool(weighted_tf.any()):
+                scores += idf * (weighted_tf * (self.k1 + 1.0)) / (weighted_tf + self.k1)
+        return scores
+
+
 class BM25Retriever:
     source = "bm25"
 
@@ -62,6 +141,7 @@ class BM25Retriever:
         self.config = config
         bm25_cfg = config.get("retrieval", {}).get("bm25", {})
         self.enabled = bool(bm25_cfg.get("enabled", True))
+        self.method = str(bm25_cfg.get("method", "field_norm")).lower()
         self.field_weights: dict[str, float] = dict(
             bm25_cfg.get(
                 "field_weights",
@@ -71,8 +151,13 @@ class BM25Retriever:
         self.k1 = float(bm25_cfg.get("k1", 1.5))
         self.b = float(bm25_cfg.get("b", 0.75))
         self.indexes: dict[str, object] = {}
+        self.bm25f: _BM25FIndex | None = None
 
         tokens_by_sku = {product.sku: product_tokens(product) for product in self.products}
+        if self.method == "bm25f":
+            self.bm25f = _BM25FIndex(tokens_by_sku, self.skus, self.field_weights, self.k1, self.b)
+            return
+
         for field in FIELD_NAMES:
             corpus = [tokens_by_sku[sku].get(field, []) or ["_empty_"] for sku in self.skus]
             if BM25Okapi is not None:
@@ -92,15 +177,18 @@ class BM25Retriever:
         if not query_tokens:
             return []
 
-        combined = np.zeros(len(self.skus), dtype=float)
-        for field, index in self.indexes.items():
-            weight = float(self.field_weights.get(field, 1.0))
-            if weight <= 0:
-                continue
-            scores = np.asarray(index.get_scores(query_tokens), dtype=float)
-            max_score = float(scores.max()) if scores.size else 0.0
-            if max_score > 0:
-                combined += weight * (scores / max_score)
+        if self.bm25f is not None:
+            combined = self.bm25f.get_scores(query_tokens)
+        else:
+            combined = np.zeros(len(self.skus), dtype=float)
+            for field, index in self.indexes.items():
+                weight = float(self.field_weights.get(field, 1.0))
+                if weight <= 0:
+                    continue
+                scores = np.asarray(index.get_scores(query_tokens), dtype=float)
+                max_score = float(scores.max()) if scores.size else 0.0
+                if max_score > 0:
+                    combined += weight * (scores / max_score)
 
         order = np.argsort(-combined, kind="stable")
         results: list[Candidate] = []

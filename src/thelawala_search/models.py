@@ -112,6 +112,10 @@ class ParsedQuery:
     size: Optional[PackSize] = None
     expanded_terms: list[str] = field(default_factory=list)
     corrected_terms: list[str] = field(default_factory=list)
+    # True when the query is in a non-Latin script or contains an expanded
+    # transliterated grocery term.  This routes fusion weight toward E5 without
+    # treating ordinary English synonym expansion as multilingual.
+    transliterated: bool = False
     warnings: list[str] = field(default_factory=list)
     confidence: float = 0.0
     # ``asc`` means the customer asked for a cheapest-first result order
@@ -143,6 +147,7 @@ class ParsedQuery:
             "size": self.size.to_dict() if self.size else None,
             "expanded_terms": list(self.expanded_terms),
             "corrected_terms": list(self.corrected_terms),
+            "transliterated": self.transliterated,
             "warnings": list(self.warnings),
             "confidence": self.confidence,
             "price_sort": self.price_sort,

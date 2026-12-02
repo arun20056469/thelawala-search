@@ -18,6 +18,7 @@ from .fuzzy_retriever import FuzzyRetriever
 from .log_signals import LogSignals
 from .metadata_retriever import MetadataRetriever
 from .models import SearchFilters, SearchResponse
+from .query_adaptive import adaptive_fusion_weights
 from .query_parser import QueryParser
 from .ranker import BusinessRanker
 from .reranker import CrossEncoderReranker
@@ -154,7 +155,9 @@ class SearchEngine:
         top_k = int(top_k or search_cfg.get("top_k", 10))
         top_k = max(0, min(top_k, int(search_cfg.get("max_top_k", 200))))
         offset = max(0, int(offset))
-        depth = int(self.config.get("retrieval", {}).get("candidate_depth", 100))
+        retrieval_cfg = self.config.get("retrieval", {})
+        base_depth = int(retrieval_cfg.get("candidate_depth", 100))
+        depth = base_depth
 
         # A query with no recognizable grocery intent should not return
         # coincidental character-ngram matches.
@@ -176,6 +179,8 @@ class SearchEngine:
                     "fused_candidates": 0,
                     "result_count": 0,
                     "total_eligible": 0,
+                    "candidate_depth": 0,
+                    "eligible_products": 0,
                     "offset": offset,
                     "facets": {},
                     "filters": filters.to_dict() if filters else {},
@@ -186,11 +191,29 @@ class SearchEngine:
                 },
             )
 
+        constrained = (
+            parsed.price_min is not None
+            or parsed.price_max is not None
+            or (parsed.size is not None and parsed.size.known)
+            or (filters is not None and not filters.is_empty())
+        )
+        if constrained:
+            constrained_depth = int(
+                retrieval_cfg.get("constrained_candidate_depth", base_depth * 3)
+            )
+            max_depth = int(retrieval_cfg.get("max_candidate_depth", 500))
+            depth = min(max_depth, max(base_depth, constrained_depth))
+
+        # Do the hard-filter check once, then ask every retriever for eligible
+        # candidates only.  This prevents a strict price/filter query from
+        # spending its candidate budget on products that cannot be returned.
+        eligible_skus = self.ranker.eligible_skus(parsed, self.products_by_sku, filters)
+
         ranked_lists: dict[str, list] = {}
-        ranked_lists["bm25"] = self.bm25.retrieve(parsed, depth)
-        ranked_lists["character"] = self.character.retrieve(parsed, depth)
-        ranked_lists["semantic"] = self.semantic.retrieve(parsed, depth)
-        ranked_lists["metadata"] = self.metadata.retrieve(parsed, depth)
+        ranked_lists["bm25"] = self.bm25.retrieve(parsed, depth, candidate_skus=eligible_skus)
+        ranked_lists["character"] = self.character.retrieve(parsed, depth, candidate_skus=eligible_skus)
+        ranked_lists["semantic"] = self.semantic.retrieve(parsed, depth, candidate_skus=eligible_skus)
+        ranked_lists["metadata"] = self.metadata.retrieve(parsed, depth, candidate_skus=eligible_skus)
 
         shortlist: set[str] = set()
         for source in ("bm25", "character", "semantic", "metadata"):
@@ -198,14 +221,19 @@ class SearchEngine:
         ranked_lists["fuzzy"] = self.fuzzy.retrieve(
             parsed,
             depth,
-            candidate_skus=shortlist if shortlist else None,
+            candidate_skus=shortlist if shortlist else eligible_skus,
         )
 
         fusion_cfg = self.config.get("fusion", {})
+        fusion_weights, adaptive_diagnostics = adaptive_fusion_weights(
+            parsed,
+            dict(fusion_cfg.get("weights", {})),
+            self.config,
+        )
         fused = reciprocal_rank_fusion(
             ranked_lists,
             k=int(fusion_cfg.get("k", 60)),
-            weights=dict(fusion_cfg.get("weights", {})),
+            weights=fusion_weights,
         )
         fused = self.reranker.rerank(parsed.raw, fused, self.products_by_sku)
         outcome = self.ranker.rank_with_meta(
@@ -224,6 +252,13 @@ class SearchEngine:
             "fused_candidates": len(fused),
             "result_count": len(results),
             "total_eligible": outcome.total_eligible,
+            "candidate_depth": depth,
+            "eligible_products": len(eligible_skus),
+            "fusion_weights": {
+                source: round(float(weight), 4)
+                for source, weight in fusion_weights.items()
+            },
+            "adaptive_fusion": adaptive_diagnostics,
             "offset": offset,
             "facets": outcome.facets,
             "filters": filters.to_dict() if filters else {},

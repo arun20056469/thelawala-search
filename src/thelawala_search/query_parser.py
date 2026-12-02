@@ -264,6 +264,15 @@ class QueryParser:
                 corrected.append(correction)
         parsed.corrected_terms = corrected
 
+        # A non-Latin script or a curated Latin transliteration alias such as
+        # "paalu" or "doodh" is treated as transliterated.  Ordinary English
+        # synonym expansion (for example "oil" -> "cooking oil") is not.
+        has_transliterated_alias = any(
+            re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", normalized)
+            for alias in self.synonyms.transliterated_aliases
+        )
+        parsed.transliterated = parsed.language in {"hi", "te", "mixed"} or has_transliterated_alias
+
         # 7. Confidence and no-match hint.
         signals = sum(
             [

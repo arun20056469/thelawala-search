@@ -146,51 +146,84 @@ def _zero_soft_business() -> dict[str, Any]:
 
 
 def variant_overrides(variant: str) -> dict[str, Any]:
+    base_weights = {"bm25": 1.0, "semantic": 1.0, "character": 0.8, "fuzzy": 0.5, "metadata": 0.6}
+    static_fusion = {"weights": base_weights, "adaptive": {"enabled": False}}
+    adaptive_fusion = {"weights": base_weights, "adaptive": {"enabled": True}}
     bm25_only = {
         "retrieval": {
+            "bm25": {"method": "field_norm"},
             "character": {"enabled": False},
             "fuzzy": {"enabled": False},
             "semantic": {"enabled": False},
         },
         "fusion": {
-            "weights": {"bm25": 1.0, "semantic": 0.0, "character": 0.0, "fuzzy": 0.0, "metadata": 0.6}
+            "weights": {"bm25": 1.0, "semantic": 0.0, "character": 0.0, "fuzzy": 0.0, "metadata": 0.6},
+            "adaptive": {"enabled": False},
         },
         "business": _zero_soft_business(),
     }
     bm25_char = {
         "retrieval": {
+            "bm25": {"method": "field_norm"},
             "character": {"enabled": True},
             "fuzzy": {"enabled": False},
             "semantic": {"enabled": False},
         },
         "fusion": {
-            "weights": {"bm25": 1.0, "semantic": 0.0, "character": 0.8, "fuzzy": 0.0, "metadata": 0.6}
+            "weights": {"bm25": 1.0, "semantic": 0.0, "character": 0.8, "fuzzy": 0.0, "metadata": 0.6},
+            "adaptive": {"enabled": False},
         },
         "business": _zero_soft_business(),
     }
     bm25_dense = {
         "retrieval": {
+            "bm25": {"method": "field_norm"},
             "character": {"enabled": False},
             "fuzzy": {"enabled": False},
             "semantic": {"enabled": True},
         },
         "fusion": {
-            "weights": {"bm25": 1.0, "semantic": 1.0, "character": 0.0, "fuzzy": 0.0, "metadata": 0.6}
+            "weights": {"bm25": 1.0, "semantic": 1.0, "character": 0.0, "fuzzy": 0.0, "metadata": 0.6},
+            "adaptive": {"enabled": False},
         },
         "business": _zero_soft_business(),
     }
     hybrid = {
-        "retrieval": {"character": {"enabled": True}, "fuzzy": {"enabled": True}, "semantic": {"enabled": True}},
-        "fusion": {
-            "weights": {"bm25": 1.0, "semantic": 1.0, "character": 0.8, "fuzzy": 0.5, "metadata": 0.6}
+        "retrieval": {
+            "bm25": {"method": "field_norm"},
+            "character": {"enabled": True},
+            "fuzzy": {"enabled": True},
+            "semantic": {"enabled": True},
         },
+        "fusion": static_fusion,
         "business": _zero_soft_business(),
     }
     hybrid_business = {
-        "retrieval": {"character": {"enabled": True}, "fuzzy": {"enabled": True}, "semantic": {"enabled": True}},
-        "fusion": {
-            "weights": {"bm25": 1.0, "semantic": 1.0, "character": 0.8, "fuzzy": 0.5, "metadata": 0.6}
+        "retrieval": {
+            "bm25": {"method": "field_norm"},
+            "character": {"enabled": True},
+            "fuzzy": {"enabled": True},
+            "semantic": {"enabled": True},
         },
+        "fusion": static_fusion,
+    }
+    hybrid_business_adaptive = {
+        "retrieval": {
+            "bm25": {"method": "field_norm"},
+            "character": {"enabled": True},
+            "fuzzy": {"enabled": True},
+            "semantic": {"enabled": True},
+        },
+        "fusion": adaptive_fusion,
+    }
+    hybrid_business_adaptive_bm25f = {
+        "retrieval": {
+            "bm25": {"method": "bm25f"},
+            "character": {"enabled": True},
+            "fuzzy": {"enabled": True},
+            "semantic": {"enabled": True},
+        },
+        "fusion": adaptive_fusion,
     }
     variants = {
         "bm25": bm25_only,
@@ -198,6 +231,8 @@ def variant_overrides(variant: str) -> dict[str, Any]:
         "bm25_dense": bm25_dense,
         "hybrid": hybrid,
         "hybrid_business": hybrid_business,
+        "hybrid_business_adaptive": hybrid_business_adaptive,
+        "hybrid_business_adaptive_bm25f": hybrid_business_adaptive_bm25f,
     }
     if variant not in variants:
         raise ValueError(f"Unknown variant {variant!r}; choose from {sorted(variants)}")
@@ -213,7 +248,13 @@ def run_variant(
     top_k: int,
     use_semantic: bool,
 ) -> dict[str, Any]:
-    needs_semantic = variant in {"bm25_dense", "hybrid", "hybrid_business"}
+    needs_semantic = variant in {
+        "bm25_dense",
+        "hybrid",
+        "hybrid_business",
+        "hybrid_business_adaptive",
+        "hybrid_business_adaptive_bm25f",
+    }
     engine = SearchEngine.from_config(
         project_root=root,
         semantic=use_semantic if needs_semantic else False,
@@ -271,7 +312,9 @@ def markdown_report(results: list[dict[str, Any]], split: str, top_k: int) -> st
             "",
             "## Notes",
             "",
-            "- `hybrid_business` is the full system: BM25 + multilingual E5 + character TF-IDF + RapidFuzz + RRF + business/availability ranking.",
+            "- `hybrid_business_adaptive` is the default full system: BM25 + multilingual E5 + character TF-IDF + RapidFuzz + query-adaptive RRF + business/availability ranking.",
+            "- `hybrid_business` keeps static RRF weights; it is the main ablation for the adaptive fusion change.",
+            "- `hybrid_business_adaptive_bm25f` uses the optional pre-saturation field-weighted BM25F index instead of per-field score normalisation.",
             "- The other rows ablate retrieval sources or soft business boosts. Hard price/discontinued filters remain on in every variant.",
             "- Judgments are generated from catalogue metadata by `evaluation/build_judgments.py`; they are not human relevance labels.",
             "- `no-match success` is the share of deliberately unanswerable queries that returned zero results.",
@@ -289,7 +332,7 @@ def main() -> None:
     parser.add_argument("--top-k", type=int, default=10)
     parser.add_argument(
         "--variants",
-        default="bm25,bm25_char,bm25_dense,hybrid,hybrid_business",
+        default="bm25,bm25_char,bm25_dense,hybrid,hybrid_business,hybrid_business_adaptive,hybrid_business_adaptive_bm25f",
         help="Comma-separated variants",
     )
     parser.add_argument("--no-semantic", action="store_true")

@@ -19,14 +19,25 @@
 
 | Variant | P@10 | R@10 | NDCG@10 | MRR | Zero-result | No-match success | Violations | p50 ms | p95 ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| BM25 | 0.6500 | 0.5747 | 0.9154 | 0.9688 | 20.00% | 100.00% | 0 | 10.0 | 20.4 |
-| BM25 + character | 0.6625 | 0.6001 | 0.9400 | 1.0000 | 20.00% | 100.00% | 0 | 15.8 | 27.1 |
-| BM25 + E5 | 0.6625 | 0.5949 | 0.9407 | 1.0000 | 20.00% | 100.00% | 0 | 46.1 | 67.7 |
-| Hybrid retrieval | 0.6500 | 0.5890 | 0.9308 | 1.0000 | 20.00% | 100.00% | 0 | 57.7 | 80.0 |
-| **Full system** | **0.6687** | **0.5996** | **0.9452** | **1.0000** | 20.00% | 100.00% | **0** | **64.4** | **104.9** |
+| BM25 | 0.6500 | 0.5747 | 0.9154 | 0.9688 | 20.00% | 100.00% | 0 | 8.1 | 17.9 |
+| BM25 + character | 0.6625 | 0.6001 | 0.9399 | 1.0000 | 20.00% | 100.00% | 0 | 12.8 | 21.2 |
+| BM25 + E5 | 0.6656 | 0.5973 | 0.9427 | 1.0000 | 20.00% | 100.00% | 0 | 41.6 | 67.2 |
+| Hybrid retrieval | 0.6500 | 0.5890 | 0.9309 | 1.0000 | 20.00% | 100.00% | 0 | 53.5 | 85.9 |
+| Full system, static RRF | 0.6719 | 0.6020 | 0.9472 | 1.0000 | 20.00% | 100.00% | 0 | 55.1 | 90.0 |
+| **Full system, adaptive RRF** | **0.6750** | **0.6044** | **0.9496** | **1.0000** | 20.00% | 100.00% | **0** | **56.0** | **83.1** |
+| Full system, adaptive + BM25F | 0.6719 | 0.6020 | 0.9473 | 1.0000 | 20.00% | 100.00% | 0 | 54.4 | 80.5 |
 
-The full system is BM25 + multilingual E5 + character TF-IDF + RapidFuzz +
-metadata retrieval + weighted RRF + business/availability ranking.
+The default full system is BM25 + multilingual E5 + character TF-IDF +
+RapidFuzz + metadata retrieval + query-adaptive weighted RRF +
+business/availability ranking. The static-RRF row is the main ablation for the
+adaptive-fusion change. The BM25F row keeps the alternative field-weighted
+index; it did not beat the default per-field normalisation on this small
+synthetic set.
+
+Against the previous full-system report, the combined V2 changes moved P@10
+from 0.6687 to 0.6750, R@10 from 0.5996 to 0.6044 and NDCG@10 from 0.9452 to
+0.9496, while keeping violations at zero and p95 below the 300 ms target. These
+are small synthetic development gains, not a production claim.
 
 The 20% zero-result rate is expected because 8 of the 40 test queries are
 deliberately unanswerable (`xyz123random`, `dragonfruit`, `glutenfreebread`,
@@ -36,15 +47,18 @@ deliberately unanswerable (`xyz123random`, `dragonfruit`, `glutenfreebread`,
 
 | Variant | P@10 | R@10 | NDCG@10 | MRR | Zero-result | Violations | p50 ms | p95 ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| BM25 | 0.8217 | 0.5651 | 0.9339 | 0.9833 | 0.00% | 0 | 11.1 | 18.9 |
-| BM25 + character | 0.8100 | 0.5576 | 0.9231 | 0.9833 | 0.00% | 0 | 15.9 | 23.4 |
-| BM25 + E5 | 0.8117 | 0.5559 | 0.9124 | 0.9567 | 0.00% | 0 | 56.8 | 68.1 |
-| Hybrid retrieval | 0.8000 | 0.5487 | 0.9040 | 0.9567 | 0.00% | 0 | 66.0 | 80.3 |
-| Full system | 0.8050 | 0.5498 | 0.9068 | 0.9556 | 0.00% | 0 | 67.7 | 81.8 |
+| BM25 | 0.8217 | 0.5651 | 0.9339 | 0.9833 | 0.00% | 0 | 10.6 | 19.6 |
+| BM25 + character | 0.8100 | 0.5576 | 0.9231 | 0.9833 | 0.00% | 0 | 15.0 | 20.4 |
+| BM25 + E5 | 0.8117 | 0.5559 | 0.9124 | 0.9567 | 0.00% | 0 | 44.4 | 50.6 |
+| Hybrid retrieval | 0.8000 | 0.5487 | 0.9040 | 0.9567 | 0.00% | 0 | 56.3 | 75.2 |
+| Full system, static RRF | 0.8050 | 0.5498 | 0.9068 | 0.9556 | 0.00% | 0 | 56.3 | 75.6 |
+| **Full system, adaptive RRF** | **0.8083** | **0.5528** | **0.9091** | **0.9556** | 0.00% | **0** | **57.8** | **81.7** |
+| Full system, adaptive + BM25F | 0.8067 | 0.5511 | 0.9084 | 0.9556 | 0.00% | 0 | 53.8 | 81.5 |
 
-The dev split favours lexical BM25 slightly. The test split favours the full
-hybrid with business ranking. The difference is small and the benchmark is
-tiny; this is not a claim that dense retrieval uniformly helps.
+The dev split still favours lexical BM25 slightly. The test split favours the
+full hybrid with adaptive fusion and business ranking. The adaptive variant
+improves both splits over static RRF, but the differences are small and the
+benchmark is tiny; this is not a claim that dense retrieval uniformly helps.
 
 ## What the results do and do not tell us
 
@@ -52,6 +66,9 @@ tiny; this is not a claim that dense retrieval uniformly helps.
 
 - Hard price and discontinued filters held: zero constraint violations across
   every variant and split.
+- Query-adaptive RRF improved both dev and test over static RRF, and
+  filter-aware overfetch keeps constrained queries from exhausting their
+  candidate budget on ineligible products.
 - The no-match gate worked: 8/8 deliberately unanswerable test queries returned
   zero results.
 - Warm p95 latency was well under the 300 ms target in this environment.

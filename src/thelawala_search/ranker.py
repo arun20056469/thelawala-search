@@ -117,6 +117,26 @@ class BusinessRanker:
             top_k=top_k,
         ).results
 
+    def eligible_skus(
+        self,
+        parsed: ParsedQuery,
+        products_by_sku: dict[str, Product],
+        filters: SearchFilters | None = None,
+    ) -> set[str]:
+        """Return SKUs that can survive the hard filters.
+
+        Candidate generators should not spend their depth budget on products
+        that the ranker will discard.  This is especially important for a
+        strict price query: the top 100 lexical hits might otherwise contain
+        only a handful of products under the requested budget.
+        """
+
+        return {
+            sku
+            for sku, product in products_by_sku.items()
+            if self._passes_hard_filters(product, parsed, filters)
+        }
+
     def rank_with_meta(
         self,
         fused: Iterable[FusedCandidate],
