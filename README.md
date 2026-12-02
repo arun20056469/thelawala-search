@@ -11,6 +11,10 @@ FastAPI service, exact batch JSONL runner and a Next.js storefront.
 > independent checks used during development are recorded in
 > [`AI_USAGE.md`](AI_USAGE.md).
 
+For a detailed technical walkthrough of the search pipeline, ranking rules,
+evaluation and a Google research map, see
+[`docs/SEARCH_IMPLEMENTATION.md`](docs/SEARCH_IMPLEMENTATION.md).
+
 ## What is implemented
 
 - **Query understanding**: Unicode normalization, English/Hindi/Telugu
