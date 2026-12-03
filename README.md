@@ -224,11 +224,14 @@ change the API bind address. The frontend proxies `/api/:path*` to
 
 ### Public demo deployment
 
-The repository includes a two-service Render Blueprint
+The repository includes a one-service Render Blueprint for the API
 ([`render.yaml`](render.yaml)) and a lightweight
 [`requirements-deploy.txt`](requirements-deploy.txt). The public demo runs
 without E5 so it fits on a small free instance; the full local demo keeps E5
-enabled. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for Render, Vercel and
+enabled. For a free 24/7 public URL (Vercel storefront + Render API + a free
+keep-alive monitor), follow
+[`docs/FREE_24_7_DEPLOYMENT.md`](docs/FREE_24_7_DEPLOYMENT.md). See
+[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the other deployment options and
 temporary Cloudflare-tunnel instructions.
 
 For a captioned demo video, install Playwright and run:

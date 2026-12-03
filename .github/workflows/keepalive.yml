@@ -1,0 +1,40 @@
+name: Keep Render API awake
+
+# Fallback keep-alive for the free Render API.
+#
+# Render spins a free web service down after 15 minutes without traffic.
+# This workflow pings the health endpoint every 10 minutes so the service stays
+# up. The recommended option is a free UptimeRobot monitor (5-minute checks),
+# because GitHub can delay scheduled runs and disables schedules in public
+# repositories after 60 days without activity.
+#
+# Setup: Settings -> Secrets and variables -> Actions -> Variables ->
+# New repository variable named API_URL, e.g.
+#   https://thelawala-search-api.onrender.com
+# The workflow is a no-op until that variable exists.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /api/v1/health/ready
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "API_URL repository variable is not set; skipping keep-alive."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 60 --retry 2 --retry-delay 5 \
+            "${API_URL%/}/api/v1/health/ready"
+          echo
+          echo "API is awake."

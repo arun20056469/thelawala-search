@@ -34,9 +34,16 @@ The full local demo still supports E5 via `python run_platform.py` (without
 
 ---
 
-## 2. Render Blueprint — recommended permanent deployment
+## 2. Render Blueprint — API only
 
-The repository includes [`render.yaml`](../render.yaml).
+The repository includes [`render.yaml`](../render.yaml). It deploys **only** the
+FastAPI service. Render's free plan includes 750 instance-hours per workspace
+per month, and two always-on free web services would use about 1,488 hours and
+be suspended. The Next.js storefront therefore goes on Vercel.
+
+For the full zero-cost 24/7 setup (Vercel storefront + Render API + a free
+keep-alive monitor), follow
+[`FREE_24_7_DEPLOYMENT.md`](FREE_24_7_DEPLOYMENT.md).
 
 ### Steps
 
@@ -45,21 +52,16 @@ The repository includes [`render.yaml`](../render.yaml).
 3. Choose **New → Blueprint**.
 4. Connect the GitHub repository:
    `https://github.com/arun20056469/thelawala-search`
-5. Render reads `render.yaml` and creates:
-   - `thelawala-search-api` — FastAPI service
-   - `thelawala-search-web` — Next.js storefront
-6. Wait for both services to build and become live.
-7. Open the `thelawala-search-web` URL, for example:
+5. Render reads `render.yaml` and creates `thelawala-search-api` (FastAPI).
+6. Wait for the build and deploy to finish.
+7. Verify the API:
 
    ```text
-   https://thelawala-search-web.onrender.com
+   https://thelawala-search-api.onrender.com/api/v1/health/ready
    ```
 
-8. Verify the API health:
-
-   ```text
-   https://thelawala-search-api.onrender.com/health
-   ```
+8. Deploy the storefront on Vercel (section 3) and set its `BACKEND_URL` to the
+   Render API URL.
 
 ### Expected environment
 
@@ -67,16 +69,17 @@ The blueprint sets:
 
 - `THELAWALA_SEMANTIC=0` on the API
 - `PYTHONPATH=src`
-- `BACKEND_URL` on the frontend from the API service host
-- `NEXT_TELEMETRY_DISABLED=1`
+- `PYTHON_VERSION=3.12.8`
 
-`frontend/next.config.mjs` accepts either a full URL or a bare hostname, so the
-Render `fromService` host works without manual URL editing.
+The Vercel frontend gets `BACKEND_URL` pointing at the Render API, so
+`frontend/next.config.mjs` can proxy `/api/*`. Set it **before** building: the
+rewrite is baked into the production bundle.
 
 ### Free-tier caveat
 
-Render free web services sleep after inactivity. The first request after sleep
-can take 30–60 seconds. For a client demo:
+Render free web services sleep after 15 minutes without traffic and the first
+request after sleep can take about a minute. A free 5-minute uptime monitor
+(UptimeRobot or cron-job.org) keeps the API awake. For a client demo:
 
 - open both services at least 5 minutes before the call;
 - load the storefront and run one search to warm them;

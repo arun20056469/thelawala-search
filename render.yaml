@@ -1,3 +1,13 @@
+# Free 24/7 deployment: FastAPI on Render, Next.js storefront on Vercel.
+#
+# Render's free plan includes 750 instance-hours per workspace per month.
+# A service kept awake for a whole 31-day month uses 744 hours, so the API must
+# be the ONLY free web service in this workspace. The storefront lives on
+# Vercel (which does not sleep) so it does not consume Render instance hours.
+#
+# Render spins a free service down after 15 minutes without traffic. Point a
+# free 5-minute uptime monitor (UptimeRobot or cron-job.org) at
+# /api/v1/health/ready to keep it awake. See docs/FREE_24_7_DEPLOYMENT.md.
 services:
   - type: web
     name: thelawala-search-api
@@ -8,29 +18,11 @@ services:
     startCommand: uvicorn thelawala_search.api:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/v1/health/ready
     envVars:
+      # requirements-deploy.txt excludes torch/sentence-transformers, so the
+      # E5 semantic retriever must stay off on this small instance.
       - key: PYTHON_VERSION
         value: "3.12.8"
       - key: PYTHONPATH
         value: src
       - key: THELAWALA_SEMANTIC
         value: "0"
-
-  - type: web
-    name: thelawala-search-web
-    runtime: node
-    plan: free
-    region: singapore
-    rootDir: frontend
-    buildCommand: npm ci && npm run build
-    startCommand: npm run start -- -p $PORT
-    healthCheckPath: /
-    envVars:
-      - key: NODE_VERSION
-        value: "20.18.1"
-      - key: NEXT_TELEMETRY_DISABLED
-        value: "1"
-      - key: BACKEND_URL
-        fromService:
-          type: web
-          name: thelawala-search-api
-          property: host
