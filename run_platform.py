@@ -102,14 +102,18 @@ def main() -> int:
         if result.returncode != 0:
             raise SystemExit("npm install failed.")
 
-    if args.prod and not args.no_build:
-        print("Building the frontend...")
-        result = subprocess.run([npm, "run", "build"], cwd=FRONTEND, check=False)
-        if result.returncode != 0:
-            raise SystemExit("Frontend build failed.")
-
     frontend_env = os.environ.copy()
     frontend_env["BACKEND_URL"] = f"http://127.0.0.1:{args.backend_port}"
+
+    if args.prod and not args.no_build:
+        print("Building the frontend...")
+        # Next.js bakes rewrites into the production build, so the backend URL
+        # must be set here as well as when `next start` runs.
+        result = subprocess.run(
+            [npm, "run", "build"], cwd=FRONTEND, env=frontend_env, check=False
+        )
+        if result.returncode != 0:
+            raise SystemExit("Frontend build failed.")
 
     backend_cmd = [
         sys.executable,
