@@ -247,3 +247,13 @@ After recording:
 
 The repository cannot upload to your Google Drive automatically. The file is
 local until you upload it.
+
+A published copy is available as a GitHub release asset:
+
+```text
+https://github.com/arun20056469/thelawala-search/releases/tag/demo-v1
+https://github.com/arun20056469/thelawala-search/releases/download/demo-v1/thelawala-search-demo.mp4
+```
+
+Use the GitHub release link if the submission form accepts any public video
+link. Use Google Drive only if the form specifically requires Drive.

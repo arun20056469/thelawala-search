@@ -280,6 +280,8 @@ Use the permanent deployment links if available:
 Published app:  https://thelawala-search-web.onrender.com
 API docs:       https://thelawala-search-api.onrender.com/docs
 GitHub repo:    https://github.com/arun20056469/thelawala-search
+Demo video:     https://github.com/arun20056469/thelawala-search/releases/tag/demo-v1
+Direct MP4:     https://github.com/arun20056469/thelawala-search/releases/download/demo-v1/thelawala-search-demo.mp4
 ```
 
 If you use Vercel for the frontend:
@@ -288,8 +290,18 @@ If you use Vercel for the frontend:
 Published app:  https://thelawala-search.vercel.app
 API docs:       https://thelawala-search-api.onrender.com/docs
 GitHub repo:    https://github.com/arun20056469/thelawala-search
+Demo video:     https://github.com/arun20056469/thelawala-search/releases/tag/demo-v1
 ```
 
 Replace these placeholders with the actual URLs from your Render/Vercel
 dashboard. Do not submit a temporary `trycloudflare.com` link as the permanent
 published link.
+
+The one-click Render Blueprint handoff is:
+
+```text
+https://render.com/deploy?repo=https://github.com/arun20056469/thelawala-search
+```
+
+Render will ask you to sign in and confirm the two services from
+[`render.yaml`](../render.yaml).
