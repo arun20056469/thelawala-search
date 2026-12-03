@@ -148,10 +148,14 @@ machine and the tunnel are running.
 
 ### 4.1 Start the full stack
 
+Use the **production** Next.js server, not `next dev`. Next.js development
+blocks cross-origin HMR requests from the tunnel host, which can leave the page
+rendered but not hydrated, so the search box appears to do nothing.
+
 ```powershell
 cd D:\Two_theta\thelawala-search
 .venv\Scripts\Activate.ps1
-python run_platform.py --backend-port 8010 --frontend-port 3010 --no-browser
+python run_platform.py --backend-port 8010 --frontend-port 3010 --prod --no-browser
 ```
 
 Wait until the storefront is ready:
@@ -187,6 +191,11 @@ Press `Ctrl+C` in the tunnel terminal. The public URL stops working.
 - Do not close the terminal or put the machine to sleep.
 - The link changes every time you start a new quick tunnel.
 - It is suitable for a live client call, not a long-lived public demo.
+- Use `--prod` for the storefront. A `next dev` server is not suitable behind a
+  quick tunnel because its cross-origin HMR connection is blocked, which can
+  prevent the page from hydrating and make search appear broken.
+- If you need to use dev mode behind a tunnel, add the exact tunnel hostname to
+  `allowedDevOrigins` in `frontend/next.config.mjs` and restart the dev server.
 
 ---
 

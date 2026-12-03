@@ -29,6 +29,13 @@ cd D:\Two_theta\thelawala-search
 python run_platform.py --backend-port 8010 --frontend-port 3010 --no-browser
 ```
 
+For a production-mode recording, or if you are serving the app through a
+public tunnel, use:
+
+```powershell
+python run_platform.py --backend-port 8010 --frontend-port 3010 --prod --no-browser
+```
+
 For a fast lexical-only recording:
 
 ```powershell
