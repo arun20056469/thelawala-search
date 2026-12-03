@@ -17,6 +17,9 @@ dist/
 artifacts/*.npz
 artifacts/*.npz.json
 
+# Local demo recordings and screenshots.
+artifacts/demo/
+
 frontend/node_modules/
 frontend/.next/
 frontend/out/

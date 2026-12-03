@@ -1,0 +1,16 @@
+# Lightweight deployment requirements.
+#
+# This intentionally excludes torch, sentence-transformers and streamlit so the
+# public demo can run on a small Render/Railway instance. The API must be
+# started with THELAWALA_SEMANTIC=0 (or --no-semantic) when using this file.
+# Use requirements.txt for the full local semantic demo.
+
+fastapi>=0.115
+uvicorn>=0.30
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+scipy>=1.10
+PyYAML>=6.0
+rank-bm25>=0.2.2
+rapidfuzz>=3.6

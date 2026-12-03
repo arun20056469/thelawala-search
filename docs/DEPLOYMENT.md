@@ -1,0 +1,295 @@
+# Deployment and Public Demo Links
+
+> **Synthetic demo only.** Do not present the public demo as a real store,
+> real inventory or production traffic. The lightweight public deployment runs
+> without E5 so it fits on a small free instance.
+
+This document covers three ways to publish the demo:
+
+1. **Render Blueprint** — backend + frontend, permanent public URL.
+2. **Vercel frontend + Render backend** — common split deployment.
+3. **Cloudflare quick tunnel** — temporary public link from your local machine.
+
+For the client narrative, see
+[`CLIENT_DEMO_GUIDE.md`](CLIENT_DEMO_GUIDE.md). For the live demo script, see
+[`DEMO_RUNBOOK.md`](DEMO_RUNBOOK.md).
+
+---
+
+## 1. What gets deployed
+
+| Component | Platform | Notes |
+|---|---|---|
+| FastAPI search API | Render web service | Uses `requirements-deploy.txt`, E5 disabled |
+| Next.js storefront | Render web service or Vercel | Proxies `/api/*` to the API |
+| Full E5 demo | Local or a larger paid instance | Requires torch/sentence-transformers and ~1 GB+ RAM |
+
+The free public demo keeps the **lexical hybrid path**: BM25, character TF-IDF,
+RapidFuzz, metadata retrieval, adaptive RRF and business ranking. It does not
+load E5. This is intentional: torch and sentence-transformers are too heavy for
+a small free instance.
+
+The full local demo still supports E5 via `python run_platform.py` (without
+`--no-semantic`).
+
+---
+
+## 2. Render Blueprint — recommended permanent deployment
+
+The repository includes [`render.yaml`](../render.yaml).
+
+### Steps
+
+1. Push the repository to GitHub.
+2. Open the Render Dashboard: <https://dashboard.render.com/>
+3. Choose **New → Blueprint**.
+4. Connect the GitHub repository:
+   `https://github.com/arun20056469/thelawala-search`
+5. Render reads `render.yaml` and creates:
+   - `thelawala-search-api` — FastAPI service
+   - `thelawala-search-web` — Next.js storefront
+6. Wait for both services to build and become live.
+7. Open the `thelawala-search-web` URL, for example:
+
+   ```text
+   https://thelawala-search-web.onrender.com
+   ```
+
+8. Verify the API health:
+
+   ```text
+   https://thelawala-search-api.onrender.com/health
+   ```
+
+### Expected environment
+
+The blueprint sets:
+
+- `THELAWALA_SEMANTIC=0` on the API
+- `PYTHONPATH=src`
+- `BACKEND_URL` on the frontend from the API service host
+- `NEXT_TELEMETRY_DISABLED=1`
+
+`frontend/next.config.mjs` accepts either a full URL or a bare hostname, so the
+Render `fromService` host works without manual URL editing.
+
+### Free-tier caveat
+
+Render free web services sleep after inactivity. The first request after sleep
+can take 30–60 seconds. For a client demo:
+
+- open both services at least 5 minutes before the call;
+- load the storefront and run one search to warm them;
+- keep the tab open;
+- have the local fallback ready.
+
+If you need a consistently warm public demo, use a paid instance or a
+keep-alive monitor.
+
+---
+
+## 3. Vercel frontend + Render backend
+
+Use this if you want the storefront on Vercel and the API on Render.
+
+### 3.1 Deploy the API on Render
+
+Create a Render **Web Service** with:
+
+| Setting | Value |
+|---|---|
+| Repository | `https://github.com/arun20056469/thelawala-search` |
+| Runtime | Python |
+| Build command | `pip install -r requirements-deploy.txt && pip install -e . --no-deps` |
+| Start command | `uvicorn thelawala_search.api:app --host 0.0.0.0 --port $PORT` |
+| Health check path | `/api/v1/health/ready` |
+| Environment | `THELAWALA_SEMANTIC=0`, `PYTHONPATH=src`, `PYTHON_VERSION=3.12.8` |
+
+Copy the API URL, for example:
+
+```text
+https://thelawala-search-api.onrender.com
+```
+
+### 3.2 Deploy the frontend on Vercel
+
+1. Open <https://vercel.com/new>.
+2. Import `https://github.com/arun20056469/thelawala-search`.
+3. Set **Root Directory** to `frontend`.
+4. Framework preset: **Next.js**.
+5. Add environment variable:
+
+   ```text
+   BACKEND_URL=https://thelawala-search-api.onrender.com
+   ```
+
+6. Deploy.
+7. Open the Vercel URL, for example:
+
+   ```text
+   https://thelawala-search.vercel.app
+   ```
+
+The frontend uses relative `/api/v1` requests and Next.js rewrites them to
+`BACKEND_URL`.
+
+### Vercel caveat
+
+Vercel hosts the Next.js frontend. It does not run the Python FastAPI process.
+The Render API service must be deployed separately.
+
+---
+
+## 4. Cloudflare quick tunnel — temporary link
+
+Use this for an immediate live link from your local machine. It does not require
+a Cloudflare account, but the link is temporary and only works while your
+machine and the tunnel are running.
+
+### 4.1 Start the full stack
+
+```powershell
+cd D:\Two_theta\thelawala-search
+.venv\Scripts\Activate.ps1
+python run_platform.py --backend-port 8010 --frontend-port 3010 --no-browser
+```
+
+Wait until the storefront is ready:
+
+```text
+http://127.0.0.1:3010/
+```
+
+### 4.2 Start the tunnel
+
+In a second terminal:
+
+```powershell
+cloudflared tunnel --url http://127.0.0.1:3010
+```
+
+Cloudflare prints a URL like:
+
+```text
+https://random-words-1234.trycloudflare.com
+```
+
+Open that URL. The Next.js frontend proxies `/api/*` to the local FastAPI
+service on port `8010`.
+
+### 4.3 Stop the tunnel
+
+Press `Ctrl+C` in the tunnel terminal. The public URL stops working.
+
+### Important
+
+- Do not use this link as a permanent submission link.
+- Do not close the terminal or put the machine to sleep.
+- The link changes every time you start a new quick tunnel.
+- It is suitable for a live client call, not a long-lived public demo.
+
+---
+
+## 5. Post-deploy verification
+
+Replace the hostnames with your deployed URLs.
+
+### Health
+
+```powershell
+Invoke-RestMethod https://thelawala-search-api.onrender.com/health | ConvertTo-Json -Depth 6
+```
+
+Expected:
+
+- `status` is `ok`
+- `engine_loaded` is `true`
+- `synthetic` is `true`
+- `semantic` is `disabled` on the lightweight deploy
+
+### Readiness
+
+```powershell
+Invoke-RestMethod https://thelawala-search-api.onrender.com/api/v1/health/ready | ConvertTo-Json -Depth 6
+```
+
+### Search
+
+```powershell
+Invoke-RestMethod "https://thelawala-search-api.onrender.com/api/v1/search?q=doodh%20under%2060&page_size=5" | ConvertTo-Json -Depth 8
+```
+
+### Frontend proxy
+
+```powershell
+Invoke-RestMethod "https://thelawala-search-web.onrender.com/api/v1/search?q=milk&page_size=5" | ConvertTo-Json -Depth 8
+```
+
+If the frontend proxy fails but the API works directly, check `BACKEND_URL` and
+the Next.js rewrite.
+
+---
+
+## 6. Deployment troubleshooting
+
+### Build fails on the API
+
+- Confirm `requirements-deploy.txt` is present.
+- Confirm `pip install -e . --no-deps` succeeds.
+- Check `PYTHON_VERSION=3.12.8`.
+- Do not use `requirements.txt` on a small free instance; it installs torch.
+
+### Build fails on the frontend
+
+- Confirm **Root Directory** is `frontend`.
+- Confirm `npm ci` finds `package-lock.json`.
+- Confirm Node version is 20.x.
+- Check that `next.config.mjs` is present.
+
+### Frontend loads but search returns 502/503
+
+- Open the API `/health` URL directly.
+- Check `BACKEND_URL` on the frontend.
+- Confirm the API service is awake.
+- Check Render logs for the API process.
+- Confirm the API start command uses `--host 0.0.0.0 --port $PORT`.
+
+### Search is slow on first request
+
+Free Render services sleep. Open the demo before the client call and run one
+query to warm the service. The first request after sleep is cold.
+
+### E5 is unavailable on the public demo
+
+Expected. The lightweight deploy sets `THELAWALA_SEMANTIC=0`. The public demo
+uses the lexical hybrid path. The full E5 path is available locally or on a
+larger instance with `requirements.txt` and semantic enabled.
+
+### Public demo shows synthetic data
+
+Expected and required. Keep the synthetic-data disclaimer visible. Do not
+present the public link as a real Thelawala store.
+
+---
+
+## 7. Suggested submission links
+
+Use the permanent deployment links if available:
+
+```text
+Published app:  https://thelawala-search-web.onrender.com
+API docs:       https://thelawala-search-api.onrender.com/docs
+GitHub repo:    https://github.com/arun20056469/thelawala-search
+```
+
+If you use Vercel for the frontend:
+
+```text
+Published app:  https://thelawala-search.vercel.app
+API docs:       https://thelawala-search-api.onrender.com/docs
+GitHub repo:    https://github.com/arun20056469/thelawala-search
+```
+
+Replace these placeholders with the actual URLs from your Render/Vercel
+dashboard. Do not submit a temporary `trycloudflare.com` link as the permanent
+published link.

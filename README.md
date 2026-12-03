@@ -13,7 +13,10 @@ FastAPI service, exact batch JSONL runner and a Next.js storefront.
 
 For the client demo, see
 [`docs/CLIENT_DEMO_GUIDE.md`](docs/CLIENT_DEMO_GUIDE.md) and
-[`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md). For a detailed technical
+[`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md). For recording, publishing and
+the Render/Vercel deployment path, see
+[`docs/DEMO_VIDEO_SCRIPT.md`](docs/DEMO_VIDEO_SCRIPT.md) and
+[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). For a detailed technical
 walkthrough of the search pipeline, ranking rules, evaluation and a Google
 research map, see
 [`docs/SEARCH_IMPLEMENTATION.md`](docs/SEARCH_IMPLEMENTATION.md).
@@ -218,6 +221,30 @@ Open `http://127.0.0.1:3000/` for the Next.js storefront and
 change the API bind address. The frontend proxies `/api/:path*` to
 `BACKEND_URL` (or `THELAWALA_API_URL`), defaulting to
 `http://127.0.0.1:8000`.
+
+### Public demo deployment
+
+The repository includes a two-service Render Blueprint
+([`render.yaml`](render.yaml)) and a lightweight
+[`requirements-deploy.txt`](requirements-deploy.txt). The public demo runs
+without E5 so it fits on a small free instance; the full local demo keeps E5
+enabled. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for Render, Vercel and
+temporary Cloudflare-tunnel instructions.
+
+For a captioned demo video, install Playwright and run:
+
+```powershell
+cd frontend
+npm install --no-save playwright
+npx playwright install chromium
+cd ..
+node frontend/scripts/record-demo.mjs
+```
+
+The output is written to `artifacts/demo/thelawala-search-demo.webm` with
+screenshots beside it. See
+[`docs/DEMO_VIDEO_SCRIPT.md`](docs/DEMO_VIDEO_SCRIPT.md) for the storyboard,
+manual screen-recording commands and Google Drive upload checklist.
 
 ### Search-as-you-type
 
@@ -597,6 +624,8 @@ thelawala-search/
 | Data-quality handling | `evaluation/reports/data_quality.md`; unknown/stale/discontinued handling in `data_loader.py` and `ranker.py` |
 | Metrics and latency | `evaluation/reports/evaluation_test.md`; P@10, R@10, NDCG@10, zero-result, violations, p50/p95 |
 | 20,000-product consideration | `README.md`, section **Scaling path** |
+| Public deployment config | `render.yaml`, `requirements-deploy.txt`, `docs/DEPLOYMENT.md` |
+| Demo recording script | `frontend/scripts/record-demo.mjs`, `docs/DEMO_VIDEO_SCRIPT.md` |
 | Synthetic-data labelling | `DATA_DISCLAIMER.md`, every report and the UI |
 
 ## Source data

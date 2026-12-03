@@ -8,6 +8,8 @@
 |---|---|---|
 | [`CLIENT_DEMO_GUIDE.md`](CLIENT_DEMO_GUIDE.md) | Client / presenter | What to show, requirement coverage, query script, metrics, Q&A and safe claims |
 | [`DEMO_RUNBOOK.md`](DEMO_RUNBOOK.md) | Demo operator | Pre-demo checklist, click sequence, expected results, fallback and troubleshooting |
+| [`DEMO_VIDEO_SCRIPT.md`](DEMO_VIDEO_SCRIPT.md) | Presenter / recorder | Playwright and manual recording commands, storyboard, narration and upload checklist |
+| [`DEPLOYMENT.md`](DEPLOYMENT.md) | Engineer / submitter | Render Blueprint, Vercel split deployment, temporary Cloudflare link and verification |
 | [`SEARCH_IMPLEMENTATION.md`](SEARCH_IMPLEMENTATION.md) | Engineer / technical reviewer | Architecture, algorithms, configuration, evaluation details and Google research map |
 | [`../README.md`](../README.md) | Everyone | Setup, business decisions B1–B7, metrics, limitations and project layout |
 | [`../evaluation/reports/EVALUATION_REPORT.md`](../evaluation/reports/EVALUATION_REPORT.md) | Reviewer | Synthetic evaluation narrative and interpretation caveats |
@@ -18,8 +20,10 @@
 
 1. Read `CLIENT_DEMO_GUIDE.md` for the story and requirement mapping.
 2. Rehearse `DEMO_RUNBOOK.md` before the call.
-3. Keep `SEARCH_IMPLEMENTATION.md` open for technical questions.
-4. Use the evaluation and data-quality reports if the client asks for evidence.
+3. Use `DEMO_VIDEO_SCRIPT.md` to record the submission video.
+4. Use `DEPLOYMENT.md` for the permanent Render/Vercel links.
+5. Keep `SEARCH_IMPLEMENTATION.md` open for technical questions.
+6. Use the evaluation and data-quality reports if the client asks for evidence.
 
 ## Demo entry points
 
