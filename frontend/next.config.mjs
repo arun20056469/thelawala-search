@@ -21,6 +21,24 @@ const nextConfig = {
         source: "/api/:path*",
         destination: `${backendUrl}/api/:path*`,
       },
+      // Keep the public demo's API docs and health reachable through the same
+      // origin as the storefront.
+      {
+        source: "/docs",
+        destination: `${backendUrl}/docs`,
+      },
+      {
+        source: "/docs/:path*",
+        destination: `${backendUrl}/docs/:path*`,
+      },
+      {
+        source: "/openapi.json",
+        destination: `${backendUrl}/openapi.json`,
+      },
+      {
+        source: "/health",
+        destination: `${backendUrl}/health`,
+      },
     ];
   },
 };
